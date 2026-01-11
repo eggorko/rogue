@@ -15,6 +15,8 @@ public class GameRuntime : MonoBehaviour
 
     public GameState CurrentState { get; private set; }
 
+    public MapData currentMapData;
+
     private void Awake()
     {
         if (Instance != null)
@@ -26,7 +28,12 @@ public class GameRuntime : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
 
-        Initialize();
+        EventBus.Subscribe<MapGeneratedEvent>(OnMapGenerated);
+    }
+    private void OnMapGenerated(MapGeneratedEvent mapGeneratedEvent)
+    {
+        Debug.Log($"Map generated: {mapGeneratedEvent.mapData.width}x{mapGeneratedEvent.mapData.height}");
+        currentMapData = mapGeneratedEvent.mapData;
     }
 
     private void Initialize()
@@ -35,12 +42,13 @@ public class GameRuntime : MonoBehaviour
         SetState(GameState.Boot);
     }
 
+    public void Start(){
+        Initialize();
+    }
     public void SetState(GameState newState)
     {
         CurrentState = newState;
         EventBus.Publish(new StateChangeEvent(newState));
         Debug.Log($"Game State -> {newState}");
-
-        // Later: broadcast state change event
     }
 }

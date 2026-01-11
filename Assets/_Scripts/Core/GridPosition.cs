@@ -11,7 +11,7 @@ public readonly struct GridPosition : IEquatable<GridPosition>
     {
         this.x = x;
         this.y = y;
-    }
+    } 
 
     // ---- Common Presets ----
     public static readonly GridPosition Zero = new GridPosition(0, 0);
