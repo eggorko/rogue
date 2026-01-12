@@ -13,7 +13,9 @@ MonoBehaviour:
   m_Name: TileDatabase
   m_EditorClassIdentifier: Assembly-CSharp::TileDatabase
   tileTypes:
-  - type: 0
-    isWalkable: 0
-  - type: 1
-    isWalkable: 1
+  - Type: 0
+    AllowedMovement: 0
+    Flags: 0
+  - Type: 1
+    AllowedMovement: 1
+    Flags: 0

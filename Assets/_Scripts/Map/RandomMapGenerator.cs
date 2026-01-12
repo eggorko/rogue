@@ -1,6 +1,7 @@
 using UnityEngine;
 using System;
 using System.Text;
+using System.Linq;
 
 [CreateAssetMenu(fileName = "RandomMapGenerator", menuName = "Rogue/Map Generators/Random Map Generator")]
 public class RandomMapGenerator : MapGenerator
@@ -44,9 +45,23 @@ public class RandomMapGenerator : MapGenerator
                     tileType = TileType.Void;
                 }
 
+                // Get the tile definition from the database
+                TileDefinition tileDef = tileDatabase.GetDefinition(tileType);
+                if (tileDef == null)
+                {
+                    Debug.LogWarning($"No TileDefinition found for TileType {tileType} in database. Using default.");
+                    // Create a default definition as fallback
+                    tileDef = new TileDefinition
+                    {
+                        Type = tileType,
+                        AllowedMovement = TileMovementFlags.None,
+                        Flags = TileFlags.None
+                    };
+                }
+
                 mapData.tiles[x, y] = new TileData
                 {
-                    type = tileType
+                    Def = tileDef
                 };
             }
         }
@@ -76,9 +91,9 @@ public class RandomMapGenerator : MapGenerator
         {
             for (int x = 0; x < mapData.Width; x++)
             {
-                if (mapData.tiles[x, y] != null)
+                if (mapData.tiles[x, y] != null && mapData.tiles[x, y].Def != null)
                 {
-                    char tileChar = mapData.tiles[x, y].type == TileType.Ground ? '1' : '0';
+                    char tileChar = mapData.tiles[x, y].Def.Type == TileType.Ground ? '1' : '0';
                     sb.Append(tileChar);
                     if (x < mapData.Width - 1)
                     {

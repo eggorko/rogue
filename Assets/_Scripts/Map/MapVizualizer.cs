@@ -20,7 +20,7 @@ public class MapVizualizer : MonoBehaviour {
         
         for (int x = 0; x < mapData.Width; x++) {
             for (int y = 0; y < mapData.Height; y++) {
-                tilemap.SetTile(new Vector3Int(x + xOffset, y + yOffset, 0), tileVisualsDatabase.GetTileVisual(mapData.tiles[x, y].type));
+                tilemap.SetTile(new Vector3Int(x + xOffset, y + yOffset, 0), tileVisualsDatabase.GetTileVisual(mapData.tiles[x, y].Def.Type));
             }
         }
     }

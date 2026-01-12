@@ -30,7 +30,7 @@ public class Debugger: MonoBehaviour
 
     private void Update()
     {
-        OnMouseOver();
+        //OnMouseOver();
     }
 
     private void OnMouseOver()
@@ -70,7 +70,7 @@ public class Debugger: MonoBehaviour
             {
                 lastTilePosition = currentTilePosition;
                 Debug.Log($"Grid Position: {gridPosition}");
-                Debug.Log($"Tile Data at ({arrayX}, {arrayY}) Type = {tileData.type.ToString()}");
+                Debug.Log($"Tile Data at ({arrayX}, {arrayY}) Type = {tileData.Def.Type.ToString()}");
            }
         }
     }

@@ -1,8 +1,9 @@
 using System;
 
 [Serializable]
-public class TileDefinition {
-
-    public TileType type;
-    public bool isWalkable;
+public sealed class TileDefinition
+{
+    public TileType Type;
+    public TileMovementFlags AllowedMovement;
+    public TileFlags Flags;
 }
