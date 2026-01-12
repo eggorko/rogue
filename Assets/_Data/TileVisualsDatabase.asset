@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b301ce498da7c452cbb395b30df685c6, type: 3}
+  m_Name: TileVisualsDatabase
+  m_EditorClassIdentifier: Assembly-CSharp::TileVisualsDatabase
+  tileVisuals:
+  - type: 0
+    tileVisual: {fileID: 11400000, guid: 6cd2378afb3df40f2833eecb1ca24dd4, type: 2}
+  - type: 1
+    tileVisual: {fileID: 11400000, guid: 07b0d9d4571074db09037feaf9bc0561, type: 2}
