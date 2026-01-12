@@ -6,7 +6,7 @@ public class MapVizualizer : MonoBehaviour {
     public TileVisualsDatabase tileVisualsDatabase;
 
     private void Awake() {
-        EventBus.Subscribe<MapGeneratedEvent>(OnMapGenerated);
+        //EventBus.Subscribe<MapGeneratedEvent>(OnMapGenerated);
     }
 
     private void OnMapGenerated(MapGeneratedEvent mapGeneratedEvent) {

@@ -1,3 +1,5 @@
+using NUnit.Framework;
+
 public enum TileType {
     Void,
     Ground
@@ -5,4 +7,6 @@ public enum TileType {
 
 public class TileData {
       public TileType type;
+
+      public bool isWalkable;
 }

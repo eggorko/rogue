@@ -77,5 +77,6 @@ public class GameRuntime : MonoBehaviour
     public void SetState(GameState newState)
     {
         CurrentState = newState;
+        EventBus<StateChangeEvent>.Publish(new StateChangeEvent(newState));
     }
 }

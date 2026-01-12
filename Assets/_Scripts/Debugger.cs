@@ -19,7 +19,7 @@ public class Debugger: MonoBehaviour
             return;
         }
 
-        EventBus.Subscribe<StateChangeEvent>(OnStateChange);
+        EventBus<StateChangeEvent>.Subscribe(OnStateChange);
     }
 
     private void OnStateChange(StateChangeEvent stateChangeEvent)

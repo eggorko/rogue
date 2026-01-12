@@ -1,5 +1,5 @@
 using UnityEngine;
-public struct MapGeneratedEvent : IEvent {
+public struct MapGeneratedEvent {
     public MapData mapData;
 
     public MapGeneratedEvent(MapData mapData) {
