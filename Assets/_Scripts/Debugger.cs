@@ -24,23 +24,23 @@ public class Debugger: MonoBehaviour
 
     private void OnStateChange(StateChangeEvent stateChangeEvent)
     {
-        MapData mapData = mapGenerator.GenerateMap(16, 16);
+        //MapData mapData = mapGenerator.GenerateMap(16, 16);
         Debug.Log($"Caught event: StateChangeEvent -> {stateChangeEvent.NewState}");
     }
 
     private void Update()
     {
-        //OnMouseOver();
+        OnMouseOver();
     }
 
     private void OnMouseOver()
     {
-        if (GameRuntime.Instance == null || GameRuntime.Instance.currentMapData == null || tilemap == null)
+        if (GameRuntime.Instance == null || GameRuntime.Instance.CurrentMapData == null || tilemap == null)
         {
             return;
         }
 
-        MapData mapData = GameRuntime.Instance.currentMapData;
+        MapData mapData = GameRuntime.Instance.CurrentMapData;
         Camera camera = Camera.main;
         if (camera == null || Mouse.current == null)
         {
@@ -53,8 +53,8 @@ public class Debugger: MonoBehaviour
         Vector3Int tilemapCell = tilemap.WorldToCell(mouseWorldPos);
 
         // Convert tilemap cell position to array index (reverse of MapVizualizer's offset)
-        int xOffset = -(mapData.width - 1) / 2;
-        int yOffset = -(mapData.height - 1) / 2;
+        int xOffset = -(mapData.Width - 1) / 2;
+        int yOffset = -(mapData.Height - 1) / 2;
         int arrayX = tilemapCell.x - xOffset;
         int arrayY = tilemapCell.y - yOffset;
 

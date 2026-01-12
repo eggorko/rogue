@@ -505,11 +505,12 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d13395262285c43269d3981fad87990a, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::GameBootstrapper
-  currentMapData:
-    width: 0
-    height: 0
-    seed: 0
+  m_EditorClassIdentifier: Assembly-CSharp::GameRuntime
+  useRandomSeed: 0
+  seed: 5
+  mapGenerator: {fileID: 11400000, guid: ed7f7a5c6db50438594d07568d902a35, type: 2}
+  _currentMapSeed: 0
+  mapVizualizer: {fileID: 319794379}
 --- !u!4 &1197040890
 Transform:
   m_ObjectHideFlags: 0

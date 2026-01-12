@@ -9,7 +9,7 @@ public class RandomMapGenerator : MapGenerator
     [Range(0f, 1f)]
     [SerializeField] private float fillPercentage = 0.5f;
 
-    public override MapData GenerateMap(int width, int height, int? seed = null)
+    public override MapData GenerateMap(int width, int height, bool useRandomSeed, int? seed = null)
     {
         if (tileDatabase == null)
         {
@@ -17,11 +17,16 @@ public class RandomMapGenerator : MapGenerator
             return null;
         }
 
-        // Initialize random with seed if provided
-        System.Random random = seed.HasValue ? new System.Random(seed.Value) : new System.Random();
+        // Use random seed if useRandomSeed is true, otherwise use the seed parameter (or default to 0 if null)
+        int finalSeed = useRandomSeed 
+            ? UnityEngine.Random.Range(0, int.MaxValue) 
+            : (seed ?? 0);
+
+        // Initialize Random with the determined seed
+        System.Random random = new System.Random(finalSeed);
 
         // Create map data
-        MapData mapData = new MapData(width, height, new TileData[width, height], random.Next());
+        MapData mapData = new MapData(width, height, new TileData[width, height], finalSeed);
 
         // Fill the map randomly
         for (int x = 0; x < width; x++)
@@ -63,19 +68,19 @@ public class RandomMapGenerator : MapGenerator
         }
 
         StringBuilder sb = new StringBuilder();
-        sb.AppendLine($"Map Visualization ({mapData.width}x{mapData.height}):");
+        sb.AppendLine($"Map Visualization ({mapData.Width}x{mapData.Height}):");
         sb.AppendLine();
 
-        // Print map from top to bottom (y goes from height-1 to 0)
-        for (int y = mapData.height - 1; y >= 0; y--)
+        // Print map from top to bottom (y goes from Height-1 to 0)
+        for (int y = mapData.Height - 1; y >= 0; y--)
         {
-            for (int x = 0; x < mapData.width; x++)
+            for (int x = 0; x < mapData.Width; x++)
             {
                 if (mapData.tiles[x, y] != null)
                 {
                     char tileChar = mapData.tiles[x, y].type == TileType.Ground ? '1' : '0';
                     sb.Append(tileChar);
-                    if (x < mapData.width - 1)
+                    if (x < mapData.Width - 1)
                     {
                         sb.Append(" ");
                     }
@@ -83,7 +88,7 @@ public class RandomMapGenerator : MapGenerator
                 else
                 {
                     sb.Append("?");
-                    if (x < mapData.width - 1)
+                    if (x < mapData.Width - 1)
                     {
                         sb.Append(" ");
                     }

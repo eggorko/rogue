@@ -1,12 +1,15 @@
+using System;
 using UnityEngine;
 
-[System.Serializable]
+[Serializable]
 public class MapData {
     
-    public int width;
-    public int height;
-    public int seed;
-    
+    private int width;
+    public int Width { get => width;  private set => width = value; }
+    private int height;
+    public int Height { get => height; private set => height = value; }
+    private int seed;
+    public int Seed { get => seed; private set => seed = value; }
     public GridPosition origin;
     public TileData[,] tiles;
 

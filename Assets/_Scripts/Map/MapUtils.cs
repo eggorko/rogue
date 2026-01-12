@@ -2,26 +2,22 @@ using UnityEngine;
 
 public static class MapUtils {
     
-    public static Vector2Int? GridPositionToIndex(MapData mapData, GridPosition gridPos) {
+    public static Vector2Int GridPositionToIndex(MapData mapData, GridPosition gridPos) {
         GridPosition offset = gridPos - mapData.origin;
-        int arrayX = mapData.width / 2 + offset.x;
-        int arrayY = mapData.height / 2 + offset.y;
-
-        if (arrayX < 0 || arrayX >= mapData.width || arrayY < 0 || arrayY >= mapData.height) {
-            return null;
-        }
-
+        int arrayX = mapData.Width / 2 + offset.x;
+        int arrayY = mapData.Height / 2 + offset.y;
+        
         return new Vector2Int(arrayX, arrayY);
     }
 
     public static GridPosition IndexToGridPosition(MapData mapData, int arrayX, int arrayY) {
-        int offsetX = arrayX - mapData.width / 2;
-        int offsetY = arrayY - mapData.height / 2;
+        int offsetX = arrayX - mapData.Width / 2;
+        int offsetY = arrayY - mapData.Height / 2;
         return new GridPosition(offsetX, offsetY);
     }
 
     public static TileData GetTileDataByIndex(MapData mapData, int x, int y) {
-        if (x < 0 || x >= mapData.width || y < 0 || y >= mapData.height) {
+        if (x < 0 || x >= mapData.Width || y < 0 || y >= mapData.Height) {
             return null;
         }
         return mapData.tiles[x, y];

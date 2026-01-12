@@ -1,3 +1,3 @@
 public interface IMapGenerator {
-    MapData GenerateMap(int width, int height, int? seed = null);
+    MapData GenerateMap(int width, int height, bool useRandomSeed, int? seed = null);
 }
