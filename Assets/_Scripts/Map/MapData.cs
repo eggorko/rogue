@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 [Serializable]
@@ -12,6 +13,9 @@ public class MapData {
     public int Seed { get => seed; private set => seed = value; }
     public GridPosition origin;
     public TileData[,] tiles;
+    private Dictionary<GridPosition, List<Actor>> _actors = new Dictionary<GridPosition, List<Actor>>();
+
+    public Dictionary<GridPosition, List<Actor>> Actors { get => _actors; private set => _actors = value; }
 
     public MapData(int width, int height,TileData[,] tiles, int seed) {
         this.width = width;
@@ -20,5 +24,16 @@ public class MapData {
         this.origin = new GridPosition(width / 2, height / 2);
         this.tiles = new TileData[width, height];
     }
-    
+
+    public void AddActor(GridPosition gridPosition, Actor actor) {
+        if (!_actors.ContainsKey(gridPosition)) {
+            _actors[gridPosition] = new List<Actor>();
+        }
+        Debug.Log("Adding actor to "+ actor.ActorName + " at " + gridPosition);
+        _actors[gridPosition].Add(actor);
+    }
+
+    public void RemoveActor(GridPosition gridPosition, Actor actor) {
+        _actors[gridPosition].Remove(actor);
+    }
 }

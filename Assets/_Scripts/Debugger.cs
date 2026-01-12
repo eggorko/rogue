@@ -70,7 +70,7 @@ public class Debugger: MonoBehaviour
             {
                 lastTilePosition = currentTilePosition;
                 Debug.Log($"Grid Position: {gridPosition}");
-                Debug.Log($"Tile Data at ({arrayX}, {arrayY}) Type = {tileData.Def.Type.ToString()}");
+                Debug.Log($"Tile Data at ({arrayX}, {arrayY}) Type = {tileData.tileDefinition.Type.ToString()}");
            }
         }
     }

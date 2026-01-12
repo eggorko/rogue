@@ -4,16 +4,20 @@ public enum TileType {
     Void,
     Ground,
     Water,
-    Lava
+    Lava,
+    Wall,
+    SolidWall
 }
 
 [System.Flags]
 public enum TileMovementFlags
 {
-    None    = 0,
-    Ground  = 1 << 0,
-    Water   = 1 << 1,
-    Lava    = 1 << 2
+    None      = 0,
+    Ground    = 1 << 0,
+    Water     = 1 << 1,
+    Lava      = 1 << 2,
+    Wall      = 1 << 3,
+    SolidWall = 1 << 4
 }
 
 [System.Flags]
@@ -26,7 +30,7 @@ public enum TileFlags
 
 public sealed class TileData
 {
-    public TileDefinition Def;
+    public TileDefinition tileDefinition;
 
     // Runtime movement modifications (bridges, ice, spells)
     public TileMovementFlags AddedMovement;
@@ -37,8 +41,8 @@ public sealed class TileData
     public TileFlags RemovedFlags;
 
     public TileMovementFlags Movement =>
-        (Def.AllowedMovement | AddedMovement) & ~RemovedMovement;
+        (tileDefinition.AllowedMovement | AddedMovement) & ~RemovedMovement;
 
     public TileFlags Flags =>
-        (Def.Flags | AddedFlags) & ~RemovedFlags;
+        (tileDefinition.Flags | AddedFlags) & ~RemovedFlags;
 }

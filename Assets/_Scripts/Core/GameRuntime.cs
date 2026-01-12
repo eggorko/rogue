@@ -1,3 +1,4 @@
+using Unity.VisualScripting;
 using UnityEngine;
 
 public enum GameState
@@ -24,6 +25,9 @@ public class GameRuntime : MonoBehaviour
     private MapData _currentMapData;
     public MapData CurrentMapData => _currentMapData;
     public MapVizualizer mapVizualizer;
+
+    [Header("Actors")]
+    public NPCDatabase npcDatabase;
 
     private void Awake()
     {
@@ -62,9 +66,9 @@ public class GameRuntime : MonoBehaviour
         }
 
         if(useRandomSeed) {
-            _currentMapData = mapGenerator.GenerateMap(16, 16, true, null);
+            _currentMapData = mapGenerator.GenerateMap(24, 24, true, null);
         } else{
-            _currentMapData = mapGenerator.GenerateMap(16, 16, false, seed);
+            _currentMapData = mapGenerator.GenerateMap(24, 24, false, seed);
         }
         
         if (_currentMapData != null)

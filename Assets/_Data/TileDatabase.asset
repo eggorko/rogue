@@ -19,3 +19,9 @@ MonoBehaviour:
   - Type: 1
     AllowedMovement: 1
     Flags: 0
+  - Type: 4
+    AllowedMovement: 8
+    Flags: 0
+  - Type: 5
+    AllowedMovement: 0
+    Flags: 0

@@ -9,6 +9,10 @@ public class RandomMapGenerator : MapGenerator
     [SerializeField] private TileDefinitionDatabase tileDatabase;
     [Range(0f, 1f)]
     [SerializeField] private float fillPercentage = 0.5f;
+    [Range(0f, 1f)]
+    [SerializeField] private float wallChance = 0.1f;
+    [Range(0f, 1f)]
+    [SerializeField] private float solidWallChance = 0.05f;
 
     public override MapData GenerateMap(int width, int height, bool useRandomSeed, int? seed = null)
     {
@@ -38,7 +42,39 @@ public class RandomMapGenerator : MapGenerator
                 TileType tileType;
                 if (random.NextDouble() < fillPercentage)
                 {
-                    tileType = TileType.Ground;
+                    // If not void, determine which non-void tile type to use
+                    double roll = random.NextDouble();
+                    double totalChance = wallChance + solidWallChance;
+                    //boop
+                    // Normalize chances if they exceed 1.0
+                    if (totalChance > 1.0f)
+                    {
+                        double normalizedWallChance = wallChance / totalChance;
+                        if (roll < normalizedWallChance)
+                        {
+                            tileType = TileType.Wall;
+                        }
+                        else
+                        {
+                            tileType = TileType.SolidWall;
+                        }
+                    }
+                    else
+                    {
+                        // Use normalized probabilities
+                        if (roll < wallChance)
+                        {
+                            tileType = TileType.Wall;
+                        }
+                        else if (roll < wallChance + solidWallChance)
+                        {
+                            tileType = TileType.SolidWall;
+                        }
+                        else
+                        {
+                            tileType = TileType.Ground;
+                        }
+                    }
                 }
                 else
                 {
@@ -61,7 +97,7 @@ public class RandomMapGenerator : MapGenerator
 
                 mapData.tiles[x, y] = new TileData
                 {
-                    Def = tileDef
+                    tileDefinition = tileDef
                 };
             }
         }
@@ -70,48 +106,4 @@ public class RandomMapGenerator : MapGenerator
         return mapData;
     }
 
-    /// <summary>
-    /// Debug method to visualize the generated map in the console log.
-    /// 0 = Void, 1 = Ground
-    /// </summary>
-    public static void DebugVisualizeMap(MapData mapData)
-    {
-        if (mapData == null || mapData.tiles == null)
-        {
-            Debug.LogWarning("MapData is null or tiles array is null!");
-            return;
-        }
-
-        StringBuilder sb = new StringBuilder();
-        sb.AppendLine($"Map Visualization ({mapData.Width}x{mapData.Height}):");
-        sb.AppendLine();
-
-        // Print map from top to bottom (y goes from Height-1 to 0)
-        for (int y = mapData.Height - 1; y >= 0; y--)
-        {
-            for (int x = 0; x < mapData.Width; x++)
-            {
-                if (mapData.tiles[x, y] != null && mapData.tiles[x, y].Def != null)
-                {
-                    char tileChar = mapData.tiles[x, y].Def.Type == TileType.Ground ? '1' : '0';
-                    sb.Append(tileChar);
-                    if (x < mapData.Width - 1)
-                    {
-                        sb.Append(" ");
-                    }
-                }
-                else
-                {
-                    sb.Append("?");
-                    if (x < mapData.Width - 1)
-                    {
-                        sb.Append(" ");
-                    }
-                }
-            }
-            sb.AppendLine();
-        }
-
-        Debug.Log(sb.ToString());
-    }
 }
