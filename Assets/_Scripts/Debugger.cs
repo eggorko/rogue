@@ -30,7 +30,7 @@ public class Debugger: MonoBehaviour
 
     private void Update()
     {
-        //OnMouseOver();
+        OnMouseOver();
     }
 
     private void OnMouseOver()
@@ -52,26 +52,27 @@ public class Debugger: MonoBehaviour
         mouseWorldPos.z = 0;
         Vector3Int tilemapCell = tilemap.WorldToCell(mouseWorldPos);
 
-        // Convert tilemap cell position to array index (reverse of MapVizualizer's offset)
-        int xOffset = -(mapData.Width - 1) / 2;
-        int yOffset = -(mapData.Height - 1) / 2;
-        int arrayX = tilemapCell.x - xOffset;
-        int arrayY = tilemapCell.y - yOffset;
+        // Tilemap cell coordinates now match GridPosition coordinates
+        GridPosition gridPosition = new GridPosition(tilemapCell.x, tilemapCell.y);
+        Vector2Int arrayIndex = MapUtils.GridPositionToIndex(mapData.Width, mapData.Height, gridPosition);
 
-        Vector2Int currentTilePosition = new Vector2Int(arrayX, arrayY);
+        Vector2Int currentTilePosition = arrayIndex;
         
         // Only log if we entered a different tile
         if (lastTilePosition == null || lastTilePosition.Value != currentTilePosition)
         {
             // Use MapUtils to get tile data
-            TileData tileData = MapUtils.GetTileDataByIndex(mapData, arrayX, arrayY);
-            GridPosition gridPosition = MapUtils.IndexToGridPosition(mapData, arrayX, arrayY);
-            if (tileData != null)
-            {
-                lastTilePosition = currentTilePosition;
-                Debug.Log($"Grid Position: {gridPosition}");
-                Debug.Log($"Tile Data at ({arrayX}, {arrayY}) Type = {tileData.tileDefinition.Type.ToString()}");
-           }
+            if(arrayIndex.x >= 0 && arrayIndex.x < mapData.Width && arrayIndex.y >= 0 && arrayIndex.y < mapData.Height) {
+                TileData tileData = mapData.tiles[arrayIndex.x, arrayIndex.y];
+                GridPosition gridPositionConverted = MapUtils.IndexToGridPosition(mapData.Width, mapData.Height, arrayIndex.x, arrayIndex.y);
+                Vector2Int tilemapCellFromGridPosition = MapUtils.GridPositionToIndex(mapData.Width, mapData.Height, gridPosition);
+                
+                if (tileData != null)
+                {
+                    lastTilePosition = currentTilePosition;
+                    Debug.Log($"Tile Data at tilemap cell: ({tilemapCell.x}x{tilemapCell.y}) index: ({arrayIndex.x}x{arrayIndex.y}) Grid Position: ({gridPositionConverted.x}x{gridPositionConverted.y}) index from grid position: ({tilemapCellFromGridPosition.x}x{tilemapCellFromGridPosition.y}) From Type = {tileData.tileDefinition.Type.ToString()}");
+                }
+            }
         }
     }
 }

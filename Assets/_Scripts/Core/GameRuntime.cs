@@ -19,6 +19,8 @@ public class GameRuntime : MonoBehaviour
     [Header("Map")]    
 
     public bool useRandomSeed = true;
+    public int mapWidth = 24;
+    public int mapHeight = 24;
     public int seed = 0;
     public MapGenerator mapGenerator;
     [SerializeField] private int _currentMapSeed;
@@ -49,6 +51,8 @@ public class GameRuntime : MonoBehaviour
 
     public void Start(){
         GenerateMap();
+        _currentMapData.AddActor(new GridPosition(0, 0), npcDatabase.npcs[0].Clone() as Actor);
+        mapVizualizer.VisualizeMap(_currentMapData);
     }
 
     public void GenerateMap()
@@ -66,9 +70,9 @@ public class GameRuntime : MonoBehaviour
         }
 
         if(useRandomSeed) {
-            _currentMapData = mapGenerator.GenerateMap(24, 24, true, null);
+            _currentMapData = mapGenerator.GenerateMap(mapWidth, mapHeight, true, null);
         } else{
-            _currentMapData = mapGenerator.GenerateMap(24, 24, false, seed);
+            _currentMapData = mapGenerator.GenerateMap(mapWidth, mapHeight, false, seed);
         }
         
         if (_currentMapData != null)

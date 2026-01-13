@@ -19,9 +19,10 @@ public class MapVizualizer : MonoBehaviour {
     public void VisualizeMap(MapData mapData) {
 
         Base.ClearAllTiles();
+        Actor.ClearAllTiles();
         Debug.Log("Visualizing map of width " + mapData.Width + " and height " + mapData.Height);
-        int xOffset = -(mapData.Width) / 2;
-        int yOffset = -(mapData.Height) / 2;
+        int xOffset = -mapData.Width / 2;
+        int yOffset = -mapData.Height / 2;
         
         for (int x = 0; x < mapData.Width; x++) {
             for (int y = 0; y < mapData.Height; y++) {
@@ -29,23 +30,25 @@ public class MapVizualizer : MonoBehaviour {
             }
         }
 
-        // Visualize actors
-        // if (mapData.Actors != null) {
-        //     foreach (var kvp in mapData.Actors) {
-        //         GridPosition gridPos = kvp.Key;
-        //         List<Actor> actorsAtPosition = kvp.Value;
+            if (mapData.Actors != null) {
+            foreach (var kvp in mapData.Actors) {
+                GridPosition gridPos = kvp.Key;
+                List<Actor> actorsAtPosition = kvp.Value;
                 
-        //         if (actorsAtPosition != null && actorsAtPosition.Count > 0) {
-        //             // Use the first actor at this position for visualization
-        //             // If multiple actors exist, you might want to handle stacking differently
-        //             Actor actor = actorsAtPosition[0];
-        //             if (actor != null && actor.ActorDefinition != null && actor.ActorDefinition.Visual != null) {
-        //                 Vector3Int worldPos = new Vector3Int(MapUtils.GridPositionToIndex(mapData, gridPos), MapUtils.GridPositionToIndex(mapData, gridPos).y + yOffset, 0);
-        //                 Debug.Log("Visualizing actor at " + worldPos);
-        //                 Actor.SetTile(worldPos, actor.ActorDefinition.Visual);
-        //             }
-        //         }
-        //     }
-        // }
+                if (actorsAtPosition != null && actorsAtPosition.Count > 0) {
+                    // Use the first actor at this position for visualization
+                    // If multiple actors exist, you might want to handle stacking differently
+                    Actor actor = actorsAtPosition[0];
+                    Vector2Int arrayIndex = MapUtils.GridPositionToIndex(mapData.Width, mapData.Height, gridPos);
+                    Vector3Int tilemapCell = new Vector3Int(arrayIndex.x + xOffset, arrayIndex.y + yOffset, 0);
+                    if (actor != null && actor.ActorDefinition != null && actor.ActorDefinition.Visual != null) {
+                        Debug.Log("Visualizing actor at " + tilemapCell);
+                        Actor.SetTile(tilemapCell, actor.ActorDefinition.Visual);
+                    }
+                }
+            }
+        }
+
+
     }
 }
