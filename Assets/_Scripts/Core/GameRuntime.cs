@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
 
@@ -31,6 +33,8 @@ public class GameRuntime : MonoBehaviour
     [Header("Actors")]
     public NPCDatabase npcDatabase;
 
+    public List<Actor> Actors = new List<Actor>();
+
     private void Awake()
     {
         if (Instance != null)
@@ -47,12 +51,23 @@ public class GameRuntime : MonoBehaviour
     private void Initialize()
     {
         SetState(GameState.Boot);
+        EventBus<ActorMovedEvent>.Subscribe(OnActorMoved);
+    }
+
+    private void OnActorMoved(ActorMovedEvent evnt)
+    {
+        mapVizualizer.UpdateActorPosition(evnt.Actor, evnt.OldPosition, evnt.NewPosition, _currentMapData);
     }
 
     public void Start(){
         GenerateMap();
-        _currentMapData.AddActor(new GridPosition(0, 0), npcDatabase.npcs[0].Clone() as Actor);
-        mapVizualizer.VisualizeMap(_currentMapData);
+
+        Actor npc = npcDatabase.npcs[0].Clone() as Actor;
+        Actors.Add(npc);
+
+        _currentMapData.AddActor(new GridPosition(0, 0), npc);
+        
+        mapVizualizer.VisualizeActors(_currentMapData);
     }
 
     public void GenerateMap()
@@ -74,7 +89,7 @@ public class GameRuntime : MonoBehaviour
         } else{
             _currentMapData = mapGenerator.GenerateMap(mapWidth, mapHeight, false, seed);
         }
-        
+        MapQuery.SetMapData(_currentMapData);
         if (_currentMapData != null)
         {
             _currentMapSeed = _currentMapData.Seed;

@@ -17,6 +17,14 @@ public abstract class Actor : IMovable
 
     public virtual void Move(GridPosition newPos)
     {
+        if (!MapQuery.AllowsMovement(newPos, Movement))
+        {
+            Debug.Log($"Actor {ActorName} cannot move to {newPos} because it does not allow movement");
+            return;
+        }
+
+        GridPosition oldPos = GridPosition;
         GridPosition = newPos;
+        EventBus<ActorMovedEvent>.Publish(new ActorMovedEvent(this, oldPos, newPos));
     }
 }

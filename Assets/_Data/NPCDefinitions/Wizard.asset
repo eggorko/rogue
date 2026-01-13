@@ -14,4 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ActorDefinition
   ActorName: Wizard
   Visual: {fileID: 11400000, guid: 1bd8e38f0d3c84c0fb50d4c0e572bfdc, type: 2}
-  AllowedMovement: 1
+  AllowedMovement: 25

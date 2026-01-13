@@ -8,6 +8,10 @@ public class MapVizualizer : MonoBehaviour {
     public Tilemap Things;
     public TileVisualsDatabase tileVisualsDatabase;
 
+    private MapData _currentMapData;
+    private int _xOffset;
+    private int _yOffset;
+
     private void Awake() {
         //EventBus.Subscribe<MapGeneratedEvent>(OnMapGenerated);
     }
@@ -17,20 +21,31 @@ public class MapVizualizer : MonoBehaviour {
     }
 
     public void VisualizeMap(MapData mapData) {
+        _currentMapData = mapData;
+        _xOffset = -mapData.Width / 2;
+        _yOffset = -mapData.Height / 2;
 
+        VisualizeBaseMap(mapData);
+        VisualizeActors(mapData);
+        VisualizeThings(mapData);
+    }
+
+    public void VisualizeBaseMap(MapData mapData) {
         Base.ClearAllTiles();
-        Actor.ClearAllTiles();
-        Debug.Log("Visualizing map of width " + mapData.Width + " and height " + mapData.Height);
-        int xOffset = -mapData.Width / 2;
-        int yOffset = -mapData.Height / 2;
+        Debug.Log("Visualizing base map of width " + mapData.Width + " and height " + mapData.Height);
         
         for (int x = 0; x < mapData.Width; x++) {
             for (int y = 0; y < mapData.Height; y++) {
-                Base.SetTile(new Vector3Int(x + xOffset, y + yOffset, 0), tileVisualsDatabase.GetTileVisual(mapData.tiles[x, y].tileDefinition.Type));
+                Base.SetTile(new Vector3Int(x + _xOffset, y + _yOffset, 0), 
+                    tileVisualsDatabase.GetTileVisual(mapData.tiles[x, y].tileDefinition.Type));
             }
         }
+    }
 
-            if (mapData.Actors != null) {
+    public void VisualizeActors(MapData mapData) {
+        Actor.ClearAllTiles();
+        
+        if (mapData.Actors != null) {
             foreach (var kvp in mapData.Actors) {
                 GridPosition gridPos = kvp.Key;
                 List<Actor> actorsAtPosition = kvp.Value;
@@ -39,8 +54,7 @@ public class MapVizualizer : MonoBehaviour {
                     // Use the first actor at this position for visualization
                     // If multiple actors exist, you might want to handle stacking differently
                     Actor actor = actorsAtPosition[0];
-                    Vector2Int arrayIndex = MapUtils.GridPositionToIndex(mapData.Width, mapData.Height, gridPos);
-                    Vector3Int tilemapCell = new Vector3Int(arrayIndex.x + xOffset, arrayIndex.y + yOffset, 0);
+                    Vector3Int tilemapCell = GridPositionToTilemapCell(mapData, gridPos);
                     if (actor != null && actor.ActorDefinition != null && actor.ActorDefinition.Visual != null) {
                         Debug.Log("Visualizing actor at " + tilemapCell);
                         Actor.SetTile(tilemapCell, actor.ActorDefinition.Visual);
@@ -48,7 +62,45 @@ public class MapVizualizer : MonoBehaviour {
                 }
             }
         }
+    }
 
+    public void VisualizeThings(MapData mapData) {
+        Things.ClearAllTiles();
+        // TODO: Implement things visualization when needed
+    }
 
+    public void UpdateActorPosition(Actor actor, GridPosition oldPosition, GridPosition newPosition, MapData mapData) {
+        if (mapData == null) mapData = _currentMapData;
+        if (mapData == null) {
+            Debug.LogWarning("Cannot update actor position: no map data available");
+            return;
+        }
+
+        // Clear previous position
+        Vector3Int oldTilemapCell = GridPositionToTilemapCell(mapData, oldPosition);
+        Actor.SetTile(oldTilemapCell, null);
+
+        // Set new position
+        if (actor != null && actor.ActorDefinition != null && actor.ActorDefinition.Visual != null) {
+            Vector3Int newTilemapCell = GridPositionToTilemapCell(mapData, newPosition);
+            Actor.SetTile(newTilemapCell, actor.ActorDefinition.Visual);
+            Debug.Log($"Actor {actor.ActorName} moved from {oldPosition} to {newPosition}");
+        }
+    }
+
+    public void ClearTilemapCell(Tilemap tilemap, GridPosition gridPosition, MapData mapData = null) {
+        if (mapData == null) mapData = _currentMapData;
+        if (mapData == null) {
+            Debug.LogWarning("Cannot clear tilemap cell: no map data available");
+            return;
+        }
+
+        Vector3Int tilemapCell = GridPositionToTilemapCell(mapData, gridPosition);
+        tilemap.SetTile(tilemapCell, null);
+    }
+
+    private Vector3Int GridPositionToTilemapCell(MapData mapData, GridPosition gridPos) {
+        Vector2Int arrayIndex = MapUtils.GridPositionToIndex(mapData.Width, mapData.Height, gridPos);
+        return new Vector3Int(arrayIndex.x + _xOffset, arrayIndex.y + _yOffset, 0);
     }
 }
