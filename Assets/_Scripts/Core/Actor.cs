@@ -122,13 +122,6 @@ public abstract class Actor : IMovable
                 Debug.Log($"Actor {ActorName} cannot jump over {intermediatePos} - tile blocks jumping");
                 return false;
             }
-            
-            // Check if GridThing at this position blocks jumping
-            if (MapQuery.GridThingBlocksJump(intermediatePos))
-            {
-                Debug.Log($"Actor {ActorName} cannot jump over {intermediatePos} - GridThing blocks jumping");
-                return false;
-            }
         }
         
         // Check destination is walkable

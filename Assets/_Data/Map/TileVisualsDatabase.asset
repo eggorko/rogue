@@ -21,3 +21,7 @@ MonoBehaviour:
     tileVisual: {fileID: 11400000, guid: c0253d5ee937d4af7a402676c545065f, type: 2}
   - type: 5
     tileVisual: {fileID: 11400000, guid: 1af7a08ffceb34184b57f41b7f53fb1b, type: 2}
+  - type: 6
+    tileVisual: {fileID: 11400000, guid: fb81034ef43f4403bb774162f0c03cc6, type: 2}
+  - type: 7
+    tileVisual: {fileID: 11400000, guid: 07b0d9d4571074db09037feaf9bc0561, type: 2}

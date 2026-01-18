@@ -7,6 +7,7 @@ using System.Linq;
 public class RandomMapGenerator : MapGenerator
 {
     [SerializeField] private TileDefinitionDatabase tileDatabase;
+    [SerializeField] private GridThingDatabase gridThingDatabase;
     [Range(0f, 1f)]
     [SerializeField] private float fillPercentage = 0.5f;
     [Range(0f, 1f)]
@@ -102,8 +103,118 @@ public class RandomMapGenerator : MapGenerator
             }
         }
 
+        // Place a simple room on the map
+        PlaceSimpleRoom(mapData, random);
+
         //EventBus.Publish(new MapGeneratedEvent(mapData));
         return mapData;
+    }
+
+    private void PlaceSimpleRoom(MapData mapData, System.Random random)
+    {
+        if (gridThingDatabase == null)
+        {
+            Debug.LogWarning("GridThingDatabase is not assigned! Cannot place room.");
+            return;
+        }
+
+        // Find wall and door definitions from the database
+        WallThingDefinition wallDef = gridThingDatabase.gridThings[1] as WallThingDefinition;
+        DoorThingDefinition doorDef = gridThingDatabase.gridThings[0] as DoorThingDefinition;
+
+        if (wallDef == null || doorDef == null)
+        {
+            Debug.LogWarning("Wall or Door definition not found in GridThingDatabase! Cannot place room.");
+            return;
+        }
+
+        // Room parameters - square room
+        int roomSize = 5; // 5x5 interior, 7x7 including walls
+        int roomX = mapData.Width / 2 - roomSize / 2;
+        int roomY = mapData.Height / 2 - roomSize / 2;
+
+        // Ensure room fits within map bounds
+        if (roomX < 1 || roomY < 1 || roomX + roomSize + 1 >= mapData.Width || roomY + roomSize + 1 >= mapData.Height)
+        {
+            Debug.LogWarning("Room does not fit within map bounds!");
+            return;
+        }
+
+        // Get WoodenFloor tile definition
+        TileDefinition woodenFloorDef = tileDatabase.GetDefinition(TileType.WoodenFloor);
+        if (woodenFloorDef == null)
+        {
+            Debug.LogWarning("WoodenFloor tile definition not found! Room interior will not be set.");
+        }
+
+        // Place walls around the room perimeter
+        // Top and bottom walls
+        for (int x = roomX; x <= roomX + roomSize + 1; x++)
+        {
+            if (x >= 0 && x < mapData.Width && roomY >= 0 && roomY < mapData.Height)
+            {
+                mapData.PlaceGridThing(wallDef, new GridPosition(x, roomY));
+            }
+            if (x >= 0 && x < mapData.Width && (roomY + roomSize + 1) >= 0 && (roomY + roomSize + 1) < mapData.Height)
+            {
+                mapData.PlaceGridThing(wallDef, new GridPosition(x, roomY + roomSize + 1));
+            }
+        }
+
+        // Left and right walls
+        for (int y = roomY + 1; y <= roomY + roomSize; y++)
+        {
+            if (roomX >= 0 && roomX < mapData.Width && y >= 0 && y < mapData.Height)
+            {
+                mapData.PlaceGridThing(wallDef, new GridPosition(roomX, y));
+            }
+            if ((roomX + roomSize + 1) >= 0 && (roomX + roomSize + 1) < mapData.Width && y >= 0 && y < mapData.Height)
+            {
+                mapData.PlaceGridThing(wallDef, new GridPosition(roomX + roomSize + 1, y));
+            }
+        }
+
+        // Place door on one side (randomly choose top, bottom, left, or right)
+        int doorSide = random.Next(4); // 0=top, 1=right, 2=bottom, 3=left
+        GridPosition doorPos;
+        
+        switch (doorSide)
+        {
+            case 0: // Top wall
+                doorPos = new GridPosition(roomX + (roomSize + 1) / 2, roomY);
+                break;
+            case 1: // Right wall
+                doorPos = new GridPosition(roomX + roomSize + 1, roomY + (roomSize + 1) / 2);
+                break;
+            case 2: // Bottom wall
+                doorPos = new GridPosition(roomX + (roomSize + 1) / 2, roomY + roomSize + 1);
+                break;
+            default: // Left wall (case 3)
+                doorPos = new GridPosition(roomX, roomY + (roomSize + 1) / 2);
+                break;
+        }
+
+        // Remove wall at door position and place door
+        mapData.RemoveGridThing(doorPos);
+        mapData.PlaceGridThing(doorDef, doorPos);
+
+        // Change interior tiles to WoodenFloor
+        if (woodenFloorDef != null)
+        {
+            for (int x = roomX + 1; x <= roomX + roomSize; x++)
+            {
+                for (int y = roomY + 1; y <= roomY + roomSize; y++)
+                {
+                    if (x >= 0 && x < mapData.Width && y >= 0 && y < mapData.Height)
+                    {
+                        mapData.tiles[x, y] = new TileData
+                        {
+                            tileDefinition = woodenFloorDef
+                        };
+                    }
+                }
+            }
+        }
     }
 
 }
