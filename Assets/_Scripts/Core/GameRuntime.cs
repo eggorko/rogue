@@ -33,6 +33,9 @@ public class GameRuntime : MonoBehaviour
     [Header("Actors")]
     public NPCDatabase npcDatabase;
 
+    [Header("GridThings")]
+    public GridThingDatabase gridThingDatabase;
+
     public List<Actor> Actors = new List<Actor>();
 
     private void Awake()
@@ -66,8 +69,10 @@ public class GameRuntime : MonoBehaviour
         Actors.Add(npc);
 
         _currentMapData.AddActor(new GridPosition(-3, -3), npc);
+        _currentMapData.PlaceGridThing(gridThingDatabase.gridThings[0], new GridPosition(-2, -2));
         
         mapVizualizer.VisualizeActors(_currentMapData);
+        mapVizualizer.VisualizeThings(_currentMapData);
     }
 
     public void Update()

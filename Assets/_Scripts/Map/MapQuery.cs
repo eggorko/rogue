@@ -36,7 +36,15 @@ public static class MapQuery
         if (tile == null)
             return false;
 
-        return (tile.Movement & movementType) != 0;
+        // Check if the tile allows movement
+        if ((tile.Movement & movementType) == 0)
+            return false;
+
+        // Check if a GridThing blocks movement at this position
+        if (GridThingBlocksMovement(position))
+            return false;
+
+        return true;
     }
 
     public static GridPosition? FindClosestGroundTile(GridPosition startPosition)
@@ -87,83 +95,76 @@ public static class MapQuery
         return null; // No ground tile found
     }
 
- public static GridPosition? FindClosestGroundTileBFS(GridPosition startPosition)
-{
-    Stopwatch stopwatch = Stopwatch.StartNew();
 
-    if (_mapData == null)
-        return null;
 
-    // Check the starting position first
-    TileData startTile = GetTile(startPosition);
-    if (startTile != null && startTile.tileDefinition != null && startTile.tileDefinition.Type == TileType.Ground)
-    {
-        stopwatch.Stop();
-        UnityEngine.Debug.Log($"[BFS] Execution time: {stopwatch.ElapsedMilliseconds} ms");
-        return startPosition;
-    }
-
-    // Convert to array indices once
-    Vector2Int startIndex = MapUtils.GridPositionToIndex(_mapData.Width, _mapData.Height, startPosition);
+    // GridThing query methods
     
-    // Use 2D bool array instead of HashSet - much faster!
-    bool[,] visited = new bool[_mapData.Width, _mapData.Height];
-    Queue<Vector2Int> queue = new Queue<Vector2Int>(); // Use indices directly
-    
-    // Neighbor offsets in array index space (x, y)
-    Vector2Int[] neighbors = new Vector2Int[]
+    /// <summary>
+    /// Gets a GridThing at the specified position.
+    /// </summary>
+    public static GridThingInstance GetGridThing(GridPosition position)
     {
-        new Vector2Int(0, 1),   // Up
-        new Vector2Int(0, -1),  // Down
-        new Vector2Int(-1, 0),  // Left
-        new Vector2Int(1, 0)    // Right
-    };
-
-    queue.Enqueue(startIndex);
-    visited[startIndex.x, startIndex.y] = true;
-
-    while (queue.Count > 0)
-    {
-        Vector2Int current = queue.Dequeue();
-
-        // Check all neighbors
-        foreach (Vector2Int offset in neighbors)
-        {
-            Vector2Int neighbor = current + offset;
-
-            // Check bounds directly (no coordinate conversion!)
-            if (neighbor.x < 0 || neighbor.x >= _mapData.Width || 
-                neighbor.y < 0 || neighbor.y >= _mapData.Height)
-                continue;
-
-            // Check visited array directly (no hash calculation!)
-            if (visited[neighbor.x, neighbor.y])
-                continue;
-
-            visited[neighbor.x, neighbor.y] = true;
-
-            // Direct array access - no conversion needed!
-            TileData tile = _mapData.tiles[neighbor.x, neighbor.y];
-            if (tile != null && tile.tileDefinition != null && tile.tileDefinition.Type == TileType.Ground)
-            {
-                // Convert back to GridPosition only once at the end
-                GridPosition result = MapUtils.IndexToGridPosition(_mapData.Width, _mapData.Height, neighbor.x, neighbor.y);
-                
-                stopwatch.Stop();
-                   float milliseconds = stopwatch.ElapsedMilliseconds;
-                 float microseconds = stopwatch.ElapsedTicks / (Stopwatch.Frequency / 1_000_000f);
-         UnityEngine.Debug.Log($"[BFS] Execution time: {milliseconds} ms ({microseconds:F2} μs)");
-                return result;
-            }
-
-            queue.Enqueue(neighbor);
-        }
+        if (_mapData == null)
+            return null;
+        
+        return _mapData.GetGridThing(position);
     }
-
-    stopwatch.Stop();
-    UnityEngine.Debug.Log($"[BFS] Execution time: {stopwatch.ElapsedMilliseconds} ms");
-    return null;
-}
-
+    
+    /// <summary>
+    /// Gets a GridThing by instance ID.
+    /// </summary>
+    public static GridThingInstance GetGridThingById(int instanceId)
+    {
+        if (_mapData == null)
+            return null;
+        
+        return _mapData.GetGridThingById(instanceId);
+    }
+    
+    /// <summary>
+    /// Checks if a position has a GridThing.
+    /// </summary>
+    public static bool HasGridThing(GridPosition position)
+    {
+        return GetGridThing(position) != null;
+    }
+    
+    /// <summary>
+    /// Gets the GridThing definition at a position, cast to a specific type.
+    /// </summary>
+    public static T GetGridThingDefinition<T>(GridPosition position) where T : GridThingDefinition
+    {
+        GridThingInstance instance = GetGridThing(position);
+        if (instance == null || instance.Def == null)
+            return null;
+        
+        return instance.Def as T;
+    }
+    
+    /// <summary>
+    /// Checks if movement is blocked at a position by GridThings.
+    /// </summary>
+    public static bool GridThingBlocksMovement(GridPosition position)
+    {
+        GridThingInstance instance = GetGridThing(position);
+        if (instance == null || instance.Def == null)
+            return false;
+        
+        // Call the definition's BlocksMovement method
+        return instance.Def.BlocksMovement(instance);
+    }
+    
+    /// <summary>
+    /// Checks if line of sight is blocked at a position by GridThings.
+    /// </summary>
+    public static bool GridThingBlocksLOS(GridPosition position)
+    {
+        GridThingInstance instance = GetGridThing(position);
+        if (instance == null || instance.Def == null)
+            return false;
+        
+        // Call the definition's BlocksLOS method
+        return instance.Def.BlocksLOS(instance);
+    }
 
 }
