@@ -67,7 +67,8 @@ public class BreakableThingDefinition : GridThingDefinition
             return !instance.HasState(GridThingState.Destroyed);
         }
         
-        return BlocksMovementByDefault;
+        // Fall back to checking flags
+        return base.BlocksMovement(instance);
     }
     
     /// <summary>

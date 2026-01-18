@@ -19,8 +19,18 @@ public class GridThingInstance : IGridThing
     public int? LockLevel;
     public int? UsesRemaining;
     
+    // Runtime flag modifications (spells, effects, etc.)
+    public GridThingFlags AddedFlags;
+    public GridThingFlags RemovedFlags;
+    
     // Lightweight extensibility without subclass explosion
     public Dictionary<string, int> Counters = new Dictionary<string, int>();
+    
+    /// <summary>
+    /// Gets the computed flags for this instance, combining definition flags with runtime modifications.
+    /// </summary>
+    public GridThingFlags Flags =>
+        ((Def?.Flags ?? GridThingFlags.None) | AddedFlags) & ~RemovedFlags;
     
     public GridThingInstance()
     {

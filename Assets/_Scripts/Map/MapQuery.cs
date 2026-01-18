@@ -166,5 +166,18 @@ public static class MapQuery
         // Call the definition's BlocksLOS method
         return instance.Def.BlocksLOS(instance);
     }
+    
+    /// <summary>
+    /// Checks if jumping is blocked at a position by GridThings.
+    /// </summary>
+    public static bool GridThingBlocksJump(GridPosition position)
+    {
+        GridThingInstance instance = GetGridThing(position);
+        if (instance == null || instance.Def == null)
+            return false;
+        
+        // Call the definition's BlocksJump method
+        return instance.Def.BlocksJump(instance);
+    }
 
 }

@@ -3,6 +3,15 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
+[System.Flags]
+public enum GridThingFlags
+{
+    None        = 0,
+    BlocksLOS   = 1 << 0,
+    BlocksJump  = 1 << 1,
+    BlocksMovement = 1 << 2
+}
+
 /// <summary>
 /// Base class for GridThing definitions.
 /// Subclasses implement specific behavior logic (doors, chests, etc.).
@@ -33,11 +42,8 @@ public abstract class GridThingDefinition : ScriptableObject
     public TileBase FallbackTile;
     
     [Header("Blocking Properties")]
-    [Tooltip("Whether this GridThing blocks movement by default (can be overridden by behavior)")]
-    public bool BlocksMovementByDefault = false;
-    
-    [Tooltip("Whether this GridThing blocks line of sight by default (can be overridden by behavior)")]
-    public bool BlocksLOSByDefault = false;
+    [Tooltip("Flags defining blocking behavior (can be overridden by behavior)")]
+    public GridThingFlags Flags = GridThingFlags.None;
     
     [Header("Optional")]
     [Tooltip("Optional interaction prompt text")]
@@ -97,7 +103,7 @@ public abstract class GridThingDefinition : ScriptableObject
     /// </summary>
     public virtual bool BlocksMovement(GridThingInstance instance)
     {
-        return BlocksMovementByDefault;
+        return (instance.Flags & GridThingFlags.BlocksMovement) != 0;
     }
     
     /// <summary>
@@ -105,7 +111,15 @@ public abstract class GridThingDefinition : ScriptableObject
     /// </summary>
     public virtual bool BlocksLOS(GridThingInstance instance)
     {
-        return BlocksLOSByDefault;
+        return (instance.Flags & GridThingFlags.BlocksLOS) != 0;
+    }
+    
+    /// <summary>
+    /// Checks if this GridThing blocks jumping.
+    /// </summary>
+    public virtual bool BlocksJump(GridThingInstance instance)
+    {
+        return (instance.Flags & GridThingFlags.BlocksJump) != 0;
     }
     
     /// <summary>
