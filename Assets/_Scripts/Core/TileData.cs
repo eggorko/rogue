@@ -27,7 +27,8 @@ public enum TileFlags
 {
     None        = 0,
     BlocksLOS   = 1 << 0,
-    Hazard      = 1 << 1
+    Hazard      = 1 << 1,
+    BlocksJump  = 1 << 2
 }
 
 public sealed class TileData

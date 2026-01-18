@@ -5,8 +5,8 @@ public abstract class MovementSource : ScriptableObject
 {
     /// <summary>
     /// Gets the movement intent for the current frame.
-    /// Returns a GridPosition delta representing the desired movement direction.
-    /// Returns GridPosition.Zero if no movement is intended.
+    /// Returns a MovementIntent containing both the direction and type of movement.
+    /// Returns null if no movement is intended.
     /// </summary>
-    public abstract GridPosition GetMovementIntent(Actor actor);
+    public abstract MovementIntent? GetMovementIntent(Actor actor);
 }
