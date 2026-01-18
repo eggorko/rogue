@@ -8,6 +8,7 @@ public enum TileType {
     Wall,
     SolidWall,
     ShallowWater,
+    WoodenFloor,
 }
 
 [System.Flags]
