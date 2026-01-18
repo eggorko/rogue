@@ -12,4 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f94a9687a2d9b448f9c300370c24f3d0, type: 3}
   m_Name: GridThingDatabase
   m_EditorClassIdentifier: Assembly-CSharp::GridThingDatabase
-  gridThings: []
+  gridThings:
+  - {fileID: 11400000, guid: 5e1b78d6e1fb34049a209b5be23467d2, type: 2}
+  - {fileID: 11400000, guid: 69eb6f3f917be4858b3ac3aaf6d1b4d1, type: 2}

@@ -46,8 +46,11 @@ public class MapVizualizer : MonoBehaviour {
         
         for (int x = 0; x < mapData.Width; x++) {
             for (int y = 0; y < mapData.Height; y++) {
-                Base.SetTile(new Vector3Int(x + _xOffset, y + _yOffset, 0), 
-                    tileVisualsDatabase.GetTileVisual(mapData.tiles[x, y].tileDefinition.Type));
+                TileDefinition tileDef = mapData.tiles[x, y].tileDefinition;
+                TileBase visual = tileVisualsDatabase != null 
+                    ? tileVisualsDatabase.GetTileVisual(tileDef) 
+                    : tileDef?.Visual;
+                Base.SetTile(new Vector3Int(x + _xOffset, y + _yOffset, 0), visual);
             }
         }
     }

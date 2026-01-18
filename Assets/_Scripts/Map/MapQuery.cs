@@ -29,22 +29,27 @@ public static class MapQuery
         Vector2Int index = MapUtils.GridPositionToIndex(_mapData.Width, _mapData.Height, position);
         return _mapData.tiles[index.x, index.y];
     }
-    
-    public static bool AllowsMovement(GridPosition position, TileMovementFlags movementType)
+
+    public static bool AllowsMovement(GridPosition position, Actor actor)
     {
         TileData tile = GetTile(position);
-        if (tile == null)
+        if (tile == null || tile.tileDefinition == null)
             return false;
 
-        // Check if the tile allows movement
-        if ((tile.Movement & movementType) == 0)
-            return false;
-
-        // Check if a GridThing blocks movement at this position
         if (GridThingBlocksMovement(position))
             return false;
 
-        return true;
+        if (tile.tileDefinition.Type == TileType.Ground)
+        {
+            return true;
+        }
+
+        if (actor.AllowedTileDefinitions != null && actor.AllowedTileDefinitions.Contains(tile.tileDefinition))
+        {
+            return true;
+        }
+
+        return false;
     }
 
     public static GridPosition? FindClosestGroundTile(GridPosition startPosition)
@@ -54,24 +59,20 @@ public static class MapQuery
         if (_mapData == null)
             return null;
 
-        // Check the starting position first
         TileData startTile = GetTile(startPosition);
         if (startTile != null && startTile.tileDefinition != null && startTile.tileDefinition.Type == TileType.Ground)
         {
             return startPosition;
         }
 
-        // Expand outward in a spiral pattern to find the closest ground tile
         int maxRadius = Mathf.Max(_mapData.Width, _mapData.Height);
         
         for (int radius = 1; radius <= maxRadius; radius++)
         {
-            // Check all positions at this radius
             for (int dx = -radius; dx <= radius; dx++)
             {
                 for (int dy = -radius; dy <= radius; dy++)
                 {
-                    // Only check positions on the perimeter of the square at this radius
                     if (Mathf.Abs(dx) == radius || Mathf.Abs(dy) == radius)
                     {
                         GridPosition checkPosition = new GridPosition(startPosition.x + dx, startPosition.y + dy);
@@ -92,16 +93,9 @@ public static class MapQuery
             }
         }
 
-        return null; // No ground tile found
+        return null;
     }
 
-
-
-    // GridThing query methods
-    
-    /// <summary>
-    /// Gets a GridThing at the specified position.
-    /// </summary>
     public static GridThingInstance GetGridThing(GridPosition position)
     {
         if (_mapData == null)
@@ -109,10 +103,7 @@ public static class MapQuery
         
         return _mapData.GetGridThing(position);
     }
-    
-    /// <summary>
-    /// Gets a GridThing by instance ID.
-    /// </summary>
+
     public static GridThingInstance GetGridThingById(int instanceId)
     {
         if (_mapData == null)
@@ -120,18 +111,12 @@ public static class MapQuery
         
         return _mapData.GetGridThingById(instanceId);
     }
-    
-    /// <summary>
-    /// Checks if a position has a GridThing.
-    /// </summary>
+
     public static bool HasGridThing(GridPosition position)
     {
         return GetGridThing(position) != null;
     }
-    
-    /// <summary>
-    /// Gets the GridThing definition at a position, cast to a specific type.
-    /// </summary>
+
     public static T GetGridThingDefinition<T>(GridPosition position) where T : GridThingDefinition
     {
         GridThingInstance instance = GetGridThing(position);
@@ -141,42 +126,27 @@ public static class MapQuery
         return instance.Def as T;
     }
     
-    /// <summary>
-    /// Checks if movement is blocked at a position by GridThings.
-    /// </summary>
     public static bool GridThingBlocksMovement(GridPosition position)
     {
         GridThingInstance instance = GetGridThing(position);
         if (instance == null || instance.Def == null)
             return false;
-        
-        // Call the definition's BlocksMovement method
         return instance.Def.BlocksMovement(instance);
     }
     
-    /// <summary>
-    /// Checks if line of sight is blocked at a position by GridThings.
-    /// </summary>
     public static bool GridThingBlocksLOS(GridPosition position)
     {
         GridThingInstance instance = GetGridThing(position);
         if (instance == null || instance.Def == null)
-            return false;
-        
-        // Call the definition's BlocksLOS method
+            return false;        
         return instance.Def.BlocksLOS(instance);
     }
-    
-    /// <summary>
-    /// Checks if jumping is blocked at a position by GridThings.
-    /// </summary>
+
     public static bool GridThingBlocksJump(GridPosition position)
     {
         GridThingInstance instance = GetGridThing(position);
         if (instance == null || instance.Def == null)
-            return false;
-        
-        // Call the definition's BlocksJump method
+            return false;  
         return instance.Def.BlocksJump(instance);
     }
 

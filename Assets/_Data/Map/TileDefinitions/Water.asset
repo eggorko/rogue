@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ab7c19cc4d1494e6a9cf36eac7b5982a, type: 3}
   m_Name: Water
   m_EditorClassIdentifier: Assembly-CSharp::TileDefinition
-  Type: 0
-  AllowedMovement: 0
+  Type: 2
   Flags: 0
+  Visual: {fileID: 0}

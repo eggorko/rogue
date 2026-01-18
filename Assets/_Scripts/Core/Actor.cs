@@ -10,14 +10,9 @@ public abstract class Actor : IMovable
     public ActorDefinition ActorDefinition;
     private GridPosition _gridPosition;
     public GridPosition GridPosition { get => _gridPosition; set => _gridPosition = value; }
-
-    private TileMovementFlags AddedMovement;
-    private TileMovementFlags RemovedMovement;
-
-    public TileMovementFlags Movement => 
-    (ActorDefinition.AllowedMovement | AddedMovement) & ~RemovedMovement;
-
-
+    
+    public TileType BaseMovementType;
+    public List<TileDefinition> AllowedTileDefinitions = new List<TileDefinition>();
     public void ProcessMovement()
     {
         if (ActorDefinition?.MovementSource != null)
@@ -29,7 +24,6 @@ public abstract class Actor : IMovable
                 var intent = movementIntent.Value;
                 GridPosition destination = CalculateMovementDestination(intent);
                 
-                // Validate the entire movement path before moving
                 if (ValidateMovementPath(intent, destination))
                 {
                     Move(destination);
@@ -37,11 +31,7 @@ public abstract class Actor : IMovable
             }
         }
     }
-    
-    /// <summary>
-    /// Calculates the final destination based on movement intent and actor properties.
-    /// Handles movement type-specific logic (jump strength, sprint distance, etc.)
-    /// </summary>
+
     protected virtual GridPosition CalculateMovementDestination(MovementIntent intent)
     {
         GridPosition direction = intent.Direction;
@@ -49,12 +39,10 @@ public abstract class Actor : IMovable
         switch (intent.Type)
         {
             case MovementType.Jump:
-                // Get jump strength from ActorDefinition or default to 2 tiles
                 int jumpStrength = ActorDefinition?.JumpStrength ?? 2;
                 return GridPosition + (direction * jumpStrength);
                 
             case MovementType.Sprint:
-                // Sprint might move multiple tiles instead of 1
                 int sprintDistance = ActorDefinition?.SprintDistance ?? 1;
                 return GridPosition + (direction * sprintDistance);
                 
@@ -63,14 +51,9 @@ public abstract class Actor : IMovable
                 return GridPosition + direction;
         }
     }
-    /// <summary>
-    /// Validates the entire movement path based on movement type.
-    /// For jumps, checks that intermediate tiles don't block jumping and destination is walkable.
-    /// For normal movement, checks that destination is walkable.
-    /// </summary>
+
     protected virtual bool ValidateMovementPath(MovementIntent intent, GridPosition destination)
     {
-        // Get all positions along the path (excluding start position)
         List<GridPosition> path = GetMovementPath(GridPosition, destination);
         
         if (path.Count == 0)
@@ -78,7 +61,6 @@ public abstract class Actor : IMovable
             return false;
         }
         
-        // Validate based on movement type
         switch (intent.Type)
         {
             case MovementType.Jump:
@@ -88,15 +70,10 @@ public abstract class Actor : IMovable
             case MovementType.Normal:
             default:
                 // For normal/sprint movement, only check the destination
-                return MapQuery.AllowsMovement(destination, Movement);
+                return MapQuery.AllowsMovement(destination, this);
         }
     }
-    
-    /// <summary>
-    /// Validates a jump path. Checks that:
-    /// - Intermediate tiles don't block jumping (must not be solid walls)
-    /// - Destination is walkable
-    /// </summary>
+
     protected virtual bool ValidateJumpPath(List<GridPosition> path)
     {
         if (path.Count == 0)
@@ -104,7 +81,6 @@ public abstract class Actor : IMovable
             return false;
         }
         
-        // Check all intermediate tiles (everything except the destination)
         for (int i = 0; i < path.Count - 1; i++)
         {
             GridPosition intermediatePos = path[i];
@@ -112,21 +88,18 @@ public abstract class Actor : IMovable
             
             if (tile == null)
             {
-                // Out of bounds
                 return false;
             }
-            
-            // Check if tile blocks jumping (e.g., solid walls block jumping)
-            if (BlocksJumping(tile))
+
+            if (BlocksJumping(tile, intermediatePos))
             {
-                Debug.Log($"Actor {ActorName} cannot jump over {intermediatePos} - tile blocks jumping");
+                Debug.Log($"Actor {ActorName} cannot jump over {intermediatePos} - tile or GridThing blocks jumping");
                 return false;
             }
         }
         
-        // Check destination is walkable
         GridPosition destination = path[path.Count - 1];
-        if (!MapQuery.AllowsMovement(destination, Movement))
+        if (!MapQuery.AllowsMovement(destination, this))
         {
             Debug.Log($"Actor {ActorName} cannot jump to {destination} - destination not walkable");
             return false;
@@ -136,13 +109,24 @@ public abstract class Actor : IMovable
     }
     
     /// <summary>
-    /// Checks if a tile blocks jumping by checking the BlocksJump flag.
+    /// Checks if a tile or GridThing blocks jumping by checking the BlocksJump flag.
     /// Can be overridden for custom jump blocking logic.
     /// </summary>
-    protected virtual bool BlocksJumping(TileData tile)
+    protected virtual bool BlocksJumping(TileData tile, GridPosition position)
     {
         // Check if tile has BlocksJump flag set
-        return (tile.Flags & TileFlags.BlocksJump) != 0;
+        if ((tile.Flags & TileFlags.BlocksJump) != 0)
+        {
+            return true;
+        }
+        
+        // Check if GridThing at this position blocks jumping
+        if (MapQuery.GridThingBlocksJump(position))
+        {
+            return true;
+        }
+        
+        return false;
     }
     
     /// <summary>
@@ -204,7 +188,7 @@ public abstract class Actor : IMovable
     {
         // Note: Path validation should be done before calling Move()
         // This method assumes the path has already been validated
-        if (!MapQuery.AllowsMovement(newPos, Movement))
+        if (!MapQuery.AllowsMovement(newPos, this))
         {
             Debug.Log($"Actor {ActorName} cannot move to {newPos} because it does not allow movement");
             return;

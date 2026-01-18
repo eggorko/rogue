@@ -12,14 +12,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9b98eecad09484a24b778d7c6128940e, type: 3}
   m_Name: DoorThingDefinition
   m_EditorClassIdentifier: Assembly-CSharp::DoorThingDefinition
-  Id: 
-  DisplayName: 
-  Category: 8
-  DefaultState: 0
-  VisualsByState: []
-  FallbackTile: {fileID: 0}
-  BlocksMovementByDefault: 0
-  BlocksLOSByDefault: 0
+  Id: d1
+  DisplayName: Wooden Door
+  Category: 0
+  DefaultState: 2
+  VisualsByState:
+  - Required: 2
+    Forbidden: 0
+    Tile: {fileID: 11400000, guid: f7ab2d5908de245b182d9857fee4cfbb, type: 2}
+    Priority: 0
+  - Required: 1
+    Forbidden: 0
+    Tile: {fileID: 11400000, guid: e402ad1d8d71d40849b67364f5add33d, type: 2}
+    Priority: 0
+  FallbackTile: {fileID: 11400000, guid: e402ad1d8d71d40849b67364f5add33d, type: 2}
+  Flags: 2
   InteractionPromptText: 
   DefaultLockLevel: 0
   StartsLocked: 0

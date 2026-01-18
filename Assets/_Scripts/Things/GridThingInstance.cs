@@ -6,14 +6,12 @@ using System.Collections.Generic;
 /// Pure data class - no Unity references, no logic beyond simple helpers.
 /// </summary>
 [Serializable]
-public class GridThingInstance : IGridThing
+public class GridThingInstance
 {
     public int InstanceId;
     public GridThingDefinition Def;
     public GridPosition Pos { get; set; }
     public GridThingState State;
-    
-    // Optional per-capability runtime data (only used if that behavior exists)
     public int? HpCurrent;
     public int? HpMax;
     public int? LockLevel;

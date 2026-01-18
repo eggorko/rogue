@@ -12,13 +12,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f8a955f9a636749ce8a1d60f7f3aa1ef, type: 3}
   m_Name: WallThingDefinition
   m_EditorClassIdentifier: Assembly-CSharp::WallThingDefinition
-  Id: 
-  DisplayName: 
-  Category: 8
-  DefaultState: 0
-  VisualsByState: []
-  FallbackTile: {fileID: 0}
-  Flags: 0
+  Id: w1
+  DisplayName: Wooden Wall
+  Category: 5
+  DefaultState: 16
+  VisualsByState:
+  - Required: 16
+    Forbidden: 0
+    Tile: {fileID: 11400000, guid: c0253d5ee937d4af7a402676c545065f, type: 2}
+    Priority: 0
+  FallbackTile: {fileID: 11400000, guid: c0253d5ee937d4af7a402676c545065f, type: 2}
+  Flags: 2
   InteractionPromptText: 
   CanBeDestroyed: 0
   MaxHp: 0
