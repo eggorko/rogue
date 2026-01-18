@@ -6,7 +6,8 @@ public enum TileType {
     Water,
     Lava,
     Wall,
-    SolidWall
+    SolidWall,
+    ShallowWater,
 }
 
 [System.Flags]
@@ -17,7 +18,8 @@ public enum TileMovementFlags
     Water     = 1 << 1,
     Lava      = 1 << 2,
     Wall      = 1 << 3,
-    SolidWall = 1 << 4
+    SolidWall = 1 << 4,
+    ShallowWater = 1 <<5
 }
 
 [System.Flags]

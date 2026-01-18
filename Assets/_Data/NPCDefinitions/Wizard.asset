@@ -15,3 +15,4 @@ MonoBehaviour:
   ActorName: Wizard
   Visual: {fileID: 11400000, guid: 1bd8e38f0d3c84c0fb50d4c0e572bfdc, type: 2}
   AllowedMovement: 25
+  MovementSource: {fileID: 11400000, guid: 40bc3e44a84644f89bf40a01b610ca11, type: 2}

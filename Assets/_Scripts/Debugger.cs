@@ -5,10 +5,11 @@ using UnityEngine.Tilemaps;
 public class Debugger: MonoBehaviour
 {
     public static Debugger Instance { get; private set; }
-
+    
     public MapGenerator mapGenerator;
     public Tilemap tilemap;
     
+    public bool showTileData = false;
     private Vector2Int? lastTilePosition;
     
     private void Awake()
@@ -30,7 +31,9 @@ public class Debugger: MonoBehaviour
 
     private void Update()
     {
+        if (showTileData) {
         OnMouseOver();
+        }
     }
 
     private void OnMouseOver()

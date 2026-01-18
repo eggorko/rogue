@@ -13,15 +13,7 @@ MonoBehaviour:
   m_Name: TileDatabase
   m_EditorClassIdentifier: Assembly-CSharp::TileDatabase
   tileTypes:
-  - Type: 0
-    AllowedMovement: 0
-    Flags: 0
-  - Type: 1
-    AllowedMovement: 1
-    Flags: 0
-  - Type: 4
-    AllowedMovement: 8
-    Flags: 0
-  - Type: 5
-    AllowedMovement: 0
-    Flags: 0
+  - {fileID: 11400000, guid: 722ba516960934bfdad76241c9d9ce65, type: 2}
+  - {fileID: 11400000, guid: 0019bb7cd5f664656b3dcfb1d5464602, type: 2}
+  - {fileID: 11400000, guid: 7412025d2ddb04f39999ecd1b1c031b2, type: 2}
+  - {fileID: 11400000, guid: dda3d6a7eca634691a97d61bdf8e5124, type: 2}

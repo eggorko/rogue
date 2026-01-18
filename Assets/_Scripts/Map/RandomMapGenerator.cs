@@ -64,7 +64,7 @@ public class RandomMapGenerator : MapGenerator
                         // Use normalized probabilities
                         if (roll < wallChance)
                         {
-                            tileType = TileType.Wall;
+                            tileType = TileType.ShallowWater;
                         }
                         else if (roll < wallChance + solidWallChance)
                         {

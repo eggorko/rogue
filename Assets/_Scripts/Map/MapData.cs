@@ -26,14 +26,24 @@ public class MapData {
     }
 
     public void AddActor(GridPosition gridPosition, Actor actor) {
-        if (!_actors.ContainsKey(gridPosition)) {
-            _actors[gridPosition] = new List<Actor>();
+
+        GridPosition? closestGroundTile = MapQuery.FindClosestGroundTile(gridPosition);
+        if (closestGroundTile == null) {
+            Debug.LogError("No closest ground tile found for actor " + actor.ActorName + " at " + gridPosition);
+            return;
         }
-        Debug.Log("Adding actor to "+ actor.ActorName + " at " + gridPosition);
-        _actors[gridPosition].Add(actor);
+
+        if (!_actors.ContainsKey(closestGroundTile.Value)) {
+            _actors[closestGroundTile.Value] = new List<Actor>();
+        }
+        actor.GridPosition = closestGroundTile.Value;
+        Debug.Log("Adding actor to "+ actor.ActorName + " at " + closestGroundTile.Value);
+        _actors[closestGroundTile.Value].Add(actor);
     }
 
     public void RemoveActor(GridPosition gridPosition, Actor actor) {
         _actors[gridPosition].Remove(actor);
     }
+
+
 }

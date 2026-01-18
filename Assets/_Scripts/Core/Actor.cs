@@ -15,6 +15,18 @@ public abstract class Actor : IMovable
     public TileMovementFlags Movement => 
     (ActorDefinition.AllowedMovement | AddedMovement) & ~RemovedMovement;
 
+
+    public void ProcessMovement()
+    {
+        if (ActorDefinition?.MovementSource != null)
+        {
+            GridPosition movementIntent = ActorDefinition.MovementSource.GetMovementIntent(this);
+            if (movementIntent != GridPosition.Zero)
+            {
+                Move(GridPosition + movementIntent);
+            }
+        }
+    }
     public virtual void Move(GridPosition newPos)
     {
         if (!MapQuery.AllowsMovement(newPos, Movement))

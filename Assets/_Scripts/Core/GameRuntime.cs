@@ -65,9 +65,17 @@ public class GameRuntime : MonoBehaviour
         Actor npc = npcDatabase.npcs[0].Clone() as Actor;
         Actors.Add(npc);
 
-        _currentMapData.AddActor(new GridPosition(0, 0), npc);
+        _currentMapData.AddActor(new GridPosition(-3, -3), npc);
         
         mapVizualizer.VisualizeActors(_currentMapData);
+    }
+
+    public void Update()
+    {
+        foreach (Actor actor in Actors)
+        {
+            actor.ProcessMovement();
+        }
     }
 
     public void GenerateMap()
