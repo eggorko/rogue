@@ -38,8 +38,8 @@ public class GameRuntime : MonoBehaviour
     [Header("GridThings")]
     public GridThingDatabase gridThingDatabase;
 
-    public List<Actor> Actors = new List<Actor>();
-
+    [Header("Player")]
+    private Player _player;
 
     private void Awake()
     {
@@ -68,11 +68,9 @@ public class GameRuntime : MonoBehaviour
     public void Start(){
         GenerateMap();
 
-        Actor player = CreateActorInstance(playerDefinition);
-        
-        Actors.Add(player);
-
-        _currentMapData.AddActor(new GridPosition(-3, -3), player);
+        _player = CreateActorInstance(playerDefinition) as Player;
+    
+        _currentMapData.AddActor(new GridPosition(-3, -3), _player);
         _currentMapData.PlaceGridThing(gridThingDatabase.gridThings[0], new GridPosition(-2, -2));
         
         mapVizualizer.VisualizeActors(_currentMapData);
@@ -107,11 +105,8 @@ public class GameRuntime : MonoBehaviour
 
     public void Update()
     {
-        foreach (Actor actor in Actors)
-        {
-            actor.ProcessMovement();
-            actor.ProcessInteraction();
-        }
+            _player.ProcessMovement();
+            _player.ProcessInteraction();
     }
 
     public void GenerateMap()
