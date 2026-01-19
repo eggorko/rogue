@@ -31,7 +31,6 @@ public class GameRuntime : MonoBehaviour
     public MapVizualizer mapVizualizer;
 
     [Header("Actors")]
-    public NPCDatabase npcDatabase;
 
     public ActorDefinition playerDefinition;
 
@@ -39,7 +38,7 @@ public class GameRuntime : MonoBehaviour
     public GridThingDatabase gridThingDatabase;
 
     [Header("Player")]
-    private Player _player;
+    private Actor _player;
 
     private void Awake()
     {
@@ -68,7 +67,7 @@ public class GameRuntime : MonoBehaviour
     public void Start(){
         GenerateMap();
 
-        _player = CreateActorInstance(playerDefinition) as Player;
+        _player = CreateActorInstance(playerDefinition);
     
         _currentMapData.AddActor(new GridPosition(-3, -3), _player);
         _currentMapData.PlaceGridThing(gridThingDatabase.gridThings[0], new GridPosition(-2, -2));
@@ -85,17 +84,7 @@ public class GameRuntime : MonoBehaviour
             return null;
         }
 
-        Actor actor;
-        
-        // Determine if this is a player or NPC based on the definition
-        if (definition == playerDefinition)
-        {
-            actor = new Player(definition);
-        }
-        else
-        {
-            actor = new NPC(definition);
-        }
+        Actor actor = new Actor(definition);
 
         // Set the actor name from the definition
         actor.ActorName = definition.ActorName;

@@ -4,10 +4,18 @@ using System.Linq;
 using UnityEngine;
 
 [Serializable]
-public abstract class Actor : IMovable
+public class Actor
 {   
     public string ActorName;
     public ActorDefinition ActorDefinition;
+
+    public Actor(ActorDefinition definition)
+    {
+        ActorDefinition = definition;
+    }
+
+    protected Actor() { }
+
     private GridPosition _gridPosition;
     public GridPosition GridPosition { get => _gridPosition; set => _gridPosition = value; }
     
