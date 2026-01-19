@@ -2,36 +2,23 @@ using UnityEngine;
 
 public static class MapUtils {
     
-    public static Vector2Int GridPositionToIndex(MapData mapData, GridPosition gridPos) {
-        GridPosition offset = gridPos - mapData.origin;
-        int arrayX = mapData.Width / 2 + offset.x;
-        int arrayY = mapData.Height / 2 + offset.y;
-        
+    public static GridPosition IndexToGridPosition(int mapWidth, int mapHeight, int arrayX, int arrayY) {
+        int centerX = mapWidth / 2;
+        int centerY = mapHeight / 2;
+        int gridX = arrayX - centerX;
+        int gridY = arrayY - centerY;
+        return new GridPosition(gridX, gridY);
+    }
+
+    public static Vector2Int GridPositionToIndex(int mapWidth, int mapHeight, GridPosition gridPos) {
+        int centerX = mapWidth / 2;
+        int centerY = mapHeight / 2;
+        int arrayX = centerX + gridPos.x;
+        int arrayY = centerY + gridPos.y;
         return new Vector2Int(arrayX, arrayY);
     }
 
-    public static GridPosition IndexToGridPosition(MapData mapData, int arrayX, int arrayY) {
-        int offsetX = arrayX - mapData.Width / 2;
-        int offsetY = arrayY - mapData.Height / 2;
-        return new GridPosition(offsetX, offsetY);
-    }
-
-    public static TileData GetTileDataByIndex(MapData mapData, int x, int y) {
-        if (x < 0 || x >= mapData.Width || y < 0 || y >= mapData.Height) {
-            return null;
-        }
-        return mapData.tiles[x, y];
-    }
-
-    public static TileData GetTileDataByIndex(MapData mapData, Vector2Int index) {
-        return GetTileDataByIndex(mapData, index.x, index.y);
-    }
-
-    public static TileData GetTileDataByGridPosition(MapData mapData, GridPosition gridPos) {
-        Vector2Int? index = GridPositionToIndex(mapData, gridPos);
-        if (index == null) {
-            return null;
-        }
-        return GetTileDataByIndex(mapData, index.Value);
+    public static Vector3Int GridPositionToWorldPosition(int mapWidth, int mapHeight, GridPosition gridPos) {
+        return new Vector3Int(GridPositionToIndex(mapWidth, mapHeight, gridPos).x, GridPositionToIndex(mapWidth, mapHeight, gridPos).y, 0);
     }
 }

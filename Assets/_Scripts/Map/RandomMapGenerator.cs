@@ -1,5 +1,6 @@
 using UnityEngine;
 using System;
+using System.Collections.Generic;
 using System.Text;
 using System.Linq;
 
@@ -7,9 +8,9 @@ using System.Linq;
 public class RandomMapGenerator : MapGenerator
 {
     [SerializeField] private TileDefinitionDatabase tileDatabase;
-    [Range(0f, 1f)]
-    [SerializeField] private float fillPercentage = 0.5f;
-
+    [SerializeField] private GridThingDatabase gridThingDatabase;
+    [SerializeField] private List<TileChance> tileChances = new List<TileChance>();
+    
     public override MapData GenerateMap(int width, int height, bool useRandomSeed, int? seed = null)
     {
         if (tileDatabase == null)
@@ -34,84 +35,69 @@ public class RandomMapGenerator : MapGenerator
         {
             for (int y = 0; y < height; y++)
             {
-                // Determine tile type based on fill percentage
-                TileType tileType;
-                if (random.NextDouble() < fillPercentage)
+                // Select a tile definition based on chances
+                TileDefinition selectedTileDef = SelectTileDefinition(random);
+                
+                if (selectedTileDef == null)
                 {
-                    tileType = TileType.Ground;
-                }
-                else
-                {
-                    tileType = TileType.Void;
-                }
-
-                // Get the tile definition from the database
-                TileDefinition tileDef = tileDatabase.GetDefinition(tileType);
-                if (tileDef == null)
-                {
-                    Debug.LogWarning($"No TileDefinition found for TileType {tileType} in database. Using default.");
+                    Debug.LogWarning("No valid TileDefinition selected. Using default.");
                     // Create a default definition as fallback
-                    tileDef = new TileDefinition
-                    {
-                        Type = tileType,
-                        AllowedMovement = TileMovementFlags.None,
-                        Flags = TileFlags.None
-                    };
+                    selectedTileDef = ScriptableObject.CreateInstance<TileDefinition>();
+                    selectedTileDef.Type = TileType.Void;
+                    selectedTileDef.Flags = TileFlags.None;
                 }
 
                 mapData.tiles[x, y] = new TileData
                 {
-                    Def = tileDef
+                    tileDefinition = selectedTileDef
                 };
             }
         }
-
+        
         //EventBus.Publish(new MapGeneratedEvent(mapData));
         return mapData;
     }
 
-    /// <summary>
-    /// Debug method to visualize the generated map in the console log.
-    /// 0 = Void, 1 = Ground
-    /// </summary>
-    public static void DebugVisualizeMap(MapData mapData)
+    private TileDefinition SelectTileDefinition(System.Random random)
     {
-        if (mapData == null || mapData.tiles == null)
+        if (tileChances == null || tileChances.Count == 0)
         {
-            Debug.LogWarning("MapData is null or tiles array is null!");
-            return;
+            Debug.LogWarning("TileChances list is empty or null. Cannot select tile definition.");
+            return null;
         }
 
-        StringBuilder sb = new StringBuilder();
-        sb.AppendLine($"Map Visualization ({mapData.Width}x{mapData.Height}):");
-        sb.AppendLine();
-
-        // Print map from top to bottom (y goes from Height-1 to 0)
-        for (int y = mapData.Height - 1; y >= 0; y--)
+        // Filter out null tile definitions
+        var validChances = tileChances.Where(tc => tc != null && tc.tileDefinition != null).ToList();
+        if (validChances.Count == 0)
         {
-            for (int x = 0; x < mapData.Width; x++)
+            Debug.LogWarning("No valid TileChance entries found. Cannot select tile definition.");
+            return null;
+        }
+
+        // Calculate total chance
+        double totalChance = validChances.Sum(tc => tc.chance);
+        
+        // If total is 0 or negative, return first valid tile definition
+        if (totalChance <= 0)
+        {
+            return validChances[0].tileDefinition;
+        }
+
+        // Normalize and select based on weighted probability
+        double roll = random.NextDouble() * totalChance;
+        double cumulativeChance = 0;
+
+        foreach (var tileChance in validChances)
+        {
+            cumulativeChance += tileChance.chance;
+            if (roll < cumulativeChance)
             {
-                if (mapData.tiles[x, y] != null && mapData.tiles[x, y].Def != null)
-                {
-                    char tileChar = mapData.tiles[x, y].Def.Type == TileType.Ground ? '1' : '0';
-                    sb.Append(tileChar);
-                    if (x < mapData.Width - 1)
-                    {
-                        sb.Append(" ");
-                    }
-                }
-                else
-                {
-                    sb.Append("?");
-                    if (x < mapData.Width - 1)
-                    {
-                        sb.Append(" ");
-                    }
-                }
+                return tileChance.tileDefinition;
             }
-            sb.AppendLine();
         }
 
-        Debug.Log(sb.ToString());
+        // Fallback to last valid tile definition
+        return validChances[validChances.Count - 1].tileDefinition;
     }
+
 }

@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public enum GameState
@@ -18,12 +21,22 @@ public class GameRuntime : MonoBehaviour
     [Header("Map")]    
 
     public bool useRandomSeed = true;
+    public int mapWidth = 24;
+    public int mapHeight = 24;
     public int seed = 0;
     public MapGenerator mapGenerator;
     [SerializeField] private int _currentMapSeed;
     private MapData _currentMapData;
     public MapData CurrentMapData => _currentMapData;
     public MapVizualizer mapVizualizer;
+
+    [Header("Actors")]
+    public NPCDatabase npcDatabase;
+
+    [Header("GridThings")]
+    public GridThingDatabase gridThingDatabase;
+
+    public List<Actor> Actors = new List<Actor>();
 
     private void Awake()
     {
@@ -41,10 +54,34 @@ public class GameRuntime : MonoBehaviour
     private void Initialize()
     {
         SetState(GameState.Boot);
+        EventBus<ActorMovedEvent>.Subscribe(OnActorMoved);
+    }
+
+    private void OnActorMoved(ActorMovedEvent evnt)
+    {
+        mapVizualizer.UpdateActorPosition(evnt.Actor, evnt.OldPosition, evnt.NewPosition, _currentMapData);
     }
 
     public void Start(){
         GenerateMap();
+
+        Actor npc = npcDatabase.npcs[0].Clone() as Actor;
+        Actors.Add(npc);
+
+        _currentMapData.AddActor(new GridPosition(-3, -3), npc);
+        _currentMapData.PlaceGridThing(gridThingDatabase.gridThings[0], new GridPosition(-2, -2));
+        
+        mapVizualizer.VisualizeActors(_currentMapData);
+        mapVizualizer.VisualizeThings(_currentMapData);
+    }
+
+    public void Update()
+    {
+        foreach (Actor actor in Actors)
+        {
+            actor.ProcessMovement();
+            actor.ProcessInteraction();
+        }
     }
 
     public void GenerateMap()
@@ -62,11 +99,11 @@ public class GameRuntime : MonoBehaviour
         }
 
         if(useRandomSeed) {
-            _currentMapData = mapGenerator.GenerateMap(16, 16, true, null);
+            _currentMapData = mapGenerator.GenerateMap(mapWidth, mapHeight, true, null);
         } else{
-            _currentMapData = mapGenerator.GenerateMap(16, 16, false, seed);
+            _currentMapData = mapGenerator.GenerateMap(mapWidth, mapHeight, false, seed);
         }
-        
+        MapQuery.SetMapData(_currentMapData);
         if (_currentMapData != null)
         {
             _currentMapSeed = _currentMapData.Seed;

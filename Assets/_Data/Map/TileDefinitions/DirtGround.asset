@@ -9,13 +9,8 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bc8bf3d3589d34517999f94a2c167d08, type: 3}
-  m_Name: TileDatabase
-  m_EditorClassIdentifier: Assembly-CSharp::TileDatabase
-  tileTypes:
-  - Type: 0
-    AllowedMovement: 0
-    Flags: 0
-  - Type: 1
-    AllowedMovement: 1
-    Flags: 0
+  m_Script: {fileID: 11500000, guid: ab7c19cc4d1494e6a9cf36eac7b5982a, type: 3}
+  m_Name: DirtGround
+  m_EditorClassIdentifier: Assembly-CSharp::TileDefinition
+  Type: 1
+  Flags: 0
