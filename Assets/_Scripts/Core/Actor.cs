@@ -13,6 +13,11 @@ public abstract class Actor : IMovable
     
     public TileType BaseMovementType;
     public List<TileDefinition> AllowedTileDefinitions = new List<TileDefinition>();
+    
+    /// <summary>
+    /// Interaction radius in tiles. Default is 1 (all 8 directions).
+    /// </summary>
+    public int InteractionRadius = 1;
     public void ProcessMovement()
     {
         if (ActorDefinition?.MovementSource != null)
@@ -28,6 +33,23 @@ public abstract class Actor : IMovable
                 {
                     Move(destination);
                 }
+            }
+        }
+    }
+    
+    /// <summary>
+    /// Processes interaction intent from the MovementSource.
+    /// </summary>
+    public void ProcessInteraction()
+    {
+        if (ActorDefinition?.MovementSource != null)
+        {
+            InteractionIntent? interactionIntent = ActorDefinition.MovementSource.GetInteractionIntent(this);
+            
+            if (interactionIntent.HasValue)
+            {
+                var intent = interactionIntent.Value;
+                InteractionSystem.TryInteract(intent.Position, this, intent.InteractionType);
             }
         }
     }

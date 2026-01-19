@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using UnityEngine;
 
 /// <summary>
@@ -32,26 +33,43 @@ public class DoorThingDefinition : GridThingDefinition
         if (!CanInteract(instance, ctx))
             return;
         
-        // If locked, cannot open
-        if (IsLocked(instance))
-        {
-            Debug.Log($"Door at {instance.Pos} is locked and cannot be opened");
-            return;
+        // // If locked, cannot open
+        // if (IsLocked(instance))
+        // {
+        //     Debug.Log($"Door at {instance.Pos} is locked and cannot be opened");
+        //     return;
+        // }
+
+        switch(ctx.InteractionType.DisplayName){
+            case "Open":
+                instance.RemoveState(GridThingState.Closed);
+                instance.AddState(GridThingState.Open);
+                break;
+            case "Close":
+                instance.RemoveState(GridThingState.Open);
+                instance.AddState(GridThingState.Closed);
+                break;
+            case "Inspect":
+                    instance.InspectResponce();
+                break;
+            default:
+                return;
         }
+
         
-        // Toggle open/closed
-        if (instance.HasState(GridThingState.Closed))
-        {
-            instance.RemoveState(GridThingState.Closed);
-            instance.AddState(GridThingState.Open);
-            Debug.Log($"Door at {instance.Pos} opened");
-        }
-        else
-        {
-            instance.RemoveState(GridThingState.Open);
-            instance.AddState(GridThingState.Closed);
-            Debug.Log($"Door at {instance.Pos} closed");
-        }
+        // // Toggle open/closed
+        // if (instance.HasState(GridThingState.Closed))
+        // {
+        //     instance.RemoveState(GridThingState.Closed);
+        //     instance.AddState(GridThingState.Open);
+        //         UnityEngine.Debug.Log($"Door at {instance.Pos} opened");
+        // }
+        // else
+        // {
+        //     instance.RemoveState(GridThingState.Open);
+        //     instance.AddState(GridThingState.Closed);
+        //     //Debug.Log($"Door at {instance.Pos} closed");
+        // }
         
         // Publish state change event
         if (GameRuntime.Instance != null && GameRuntime.Instance.CurrentMapData != null)
@@ -78,7 +96,7 @@ public class DoorThingDefinition : GridThingDefinition
         if (ctx.KeyLevel >= requiredLevel)
         {
             instance.RemoveState(GridThingState.Locked);
-            Debug.Log($"Door at {instance.Pos} unlocked with key level {ctx.KeyLevel}");
+            UnityEngine.Debug.Log($"Door at {instance.Pos} unlocked with key level {ctx.KeyLevel}");
             
             // Publish state change
             if (GameRuntime.Instance != null && GameRuntime.Instance.CurrentMapData != null)
@@ -89,7 +107,7 @@ public class DoorThingDefinition : GridThingDefinition
             return true;
         }
         
-        Debug.Log($"Key level {ctx.KeyLevel} insufficient to unlock door (requires {requiredLevel})");
+        UnityEngine.Debug.Log($"Key level {ctx.KeyLevel} insufficient to unlock door (requires {requiredLevel})");
         return false;
     }
     

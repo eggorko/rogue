@@ -162,7 +162,7 @@ public class MapVizualizer : MonoBehaviour {
         if (actor != null && actor.ActorDefinition != null && actor.ActorDefinition.Visual != null) {
             Vector3Int newTilemapCell = GridPositionToTilemapCell(mapData, newPosition);
             Actor.SetTile(newTilemapCell, actor.ActorDefinition.Visual);
-            Debug.Log($"Actor {actor.ActorName} moved from {oldPosition} to {newPosition}");
+   //         Debug.Log($"Actor {actor.ActorName} moved from {oldPosition} to {newPosition}");
         }
     }
 

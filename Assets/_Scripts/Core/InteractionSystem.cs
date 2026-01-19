@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 /// <summary>
@@ -9,7 +11,7 @@ public static class InteractionSystem
     /// Attempts to interact with a GridThing at the specified position.
     /// Returns true if interaction was successful.
     /// </summary>
-    public static bool TryInteract(GridPosition position, Actor interactor)
+    public static bool TryInteract(GridPosition position, Actor interactor, InteractionOptionDefinition interactionType = null)
     {
         if (interactor == null)
             return false;
@@ -18,7 +20,7 @@ public static class InteractionSystem
         if (instance == null || instance.Def == null)
             return false;
         
-        InteractionContext ctx = new InteractionContext(interactor, position);
+        InteractionContext ctx = new InteractionContext(interactor, position, interactionType);
         
         if (!instance.Def.CanInteract(instance, ctx))
         {
@@ -28,6 +30,51 @@ public static class InteractionSystem
         
         instance.Def.Interact(instance, ctx);
         return true;
+    }
+    
+    /// <summary>
+    /// Finds all interactable GridThings within the actor's interaction radius.
+    /// Returns a list of positions with interactable GridThings.
+    /// </summary>
+    public static List<GridPosition> FindInteractablesInRadius(Actor actor)
+    {
+        if (actor == null)
+            return new List<GridPosition>();
+        
+        List<GridPosition> interactables = new List<GridPosition>();
+        GridPosition actorPos = actor.GridPosition;
+        int radius = actor.InteractionRadius;
+        
+        // Check all positions within radius (8 directions + center)
+        for (int dx = -radius; dx <= radius; dx++)
+        {
+            for (int dy = -radius; dy <= radius; dy++)
+            {
+                // Skip center position (actor's own position)
+                if (dx == 0 && dy == 0)
+                    continue;
+                
+                // Check if within interaction radius (Manhattan distance)
+                GridPosition checkPos = new GridPosition(actorPos.x + dx, actorPos.y + dy);
+                int distance = actorPos.ManhattanDistance(checkPos);
+                
+                if (distance <= radius)
+                {
+                    GridThingInstance instance = MapQuery.GetGridThing(checkPos);
+                    if (instance != null && instance.Def != null)
+                    {
+                        // Check if it can be interacted with
+                        InteractionContext testCtx = new InteractionContext(actor, checkPos);
+                        if (instance.Def.CanInteract(instance, testCtx))
+                        {
+                            interactables.Add(checkPos);
+                        }
+                    }
+                }
+            }
+        }
+        //Debug.Log($"Interactables: {string.Join(", ", interactables)}");
+        return interactables;
     }
     
     /// <summary>

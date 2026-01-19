@@ -80,6 +80,7 @@ public class GameRuntime : MonoBehaviour
         foreach (Actor actor in Actors)
         {
             actor.ProcessMovement();
+            actor.ProcessInteraction();
         }
     }
 

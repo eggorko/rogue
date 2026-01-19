@@ -10,6 +10,7 @@ public class PlayerInputMovementSource : MovementSource
     [SerializeField] private string moveActionName = "Move";
     [SerializeField] private string jumpActionName = "Jump";
     [SerializeField] private string sprintActionName = "Sprint";
+    [SerializeField] private string interactActionName = "Interact";
     
     [Header("Movement Options")]
     [Tooltip("If enabled, movement only triggers on key press (not while held)")]
@@ -28,11 +29,21 @@ public class PlayerInputMovementSource : MovementSource
     private InputAction _moveAction;
     private InputAction _jumpAction;
     private InputAction _sprintAction;
+    private InputAction _interactAction;
     
     // State tracking for one-move-per-press and held movement delay
     private Vector2 _previousInput;
     private float _lastMoveTime;
     private bool _sprintHeld;
+    
+    // State tracking for interaction cycling
+    private System.Collections.Generic.List<GridPosition> _currentInteractables = new System.Collections.Generic.List<GridPosition>();
+    private int _currentInteractableIndex = -1;
+    private bool _previousInteractPressed = false;
+    
+    // Track actor position to only update interactables when position changes
+    private GridPosition _lastActorPosition = new GridPosition(int.MinValue, int.MinValue);
+    private Actor _trackedActor = null;
 
     private void OnEnable()
     {
@@ -44,6 +55,7 @@ public class PlayerInputMovementSource : MovementSource
                 _moveAction = _actionMap.FindAction(moveActionName);
                 _jumpAction = _actionMap.FindAction(jumpActionName);
                 _sprintAction = _actionMap.FindAction(sprintActionName);
+                _interactAction = _actionMap.FindAction(interactActionName);
             }
             
             if (_moveAction != null)
@@ -58,12 +70,20 @@ public class PlayerInputMovementSource : MovementSource
             {
                 _sprintAction.Enable();
             }
+            if (_interactAction != null)
+            {
+                _interactAction.Enable();
+            }
         }
         
         // Reset state tracking
         _previousInput = Vector2.zero;
         _lastMoveTime = 0f;
         _sprintHeld = false;
+        _lastActorPosition = new GridPosition(int.MinValue, int.MinValue);
+        _trackedActor = null;
+        _currentInteractables.Clear();
+        _currentInteractableIndex = -1;
     }
 
     private void OnDisable()
@@ -79,6 +99,10 @@ public class PlayerInputMovementSource : MovementSource
         if (_sprintAction != null)
         {
             _sprintAction.Disable();
+        }
+        if (_interactAction != null)
+        {
+            _interactAction.Disable();
         }
     }
 
@@ -213,7 +237,7 @@ public class PlayerInputMovementSource : MovementSource
             movementType = MovementType.Sprint;
         }
 
-        Debug.Log($"PlayerInputMovementSource: {movementType} {direction}");
+        //Debug.Log($"PlayerInputMovementSource: {movementType} {direction}");
 
         return new MovementIntent(direction, movementType);
     }
@@ -250,5 +274,111 @@ public class PlayerInputMovementSource : MovementSource
         }
         
         return new GridPosition(x, y);
+    }
+    
+    public override InteractionIntent? GetInteractionIntent(Actor actor)
+    {
+        if (_interactAction == null)
+        {
+            return null;
+        }
+        
+        bool interactPressed = _interactAction.WasPressedThisFrame();
+        
+        // Check if actor position has changed - only find interactables when position changes
+        bool positionChanged = false;
+        if (actor != _trackedActor || actor.GridPosition != _lastActorPosition)
+        {
+            positionChanged = true;
+            _trackedActor = actor;
+            _lastActorPosition = actor.GridPosition;
+        }
+        
+        // Find interactables in radius only when position changes
+        System.Collections.Generic.List<GridPosition> interactables;
+        if (positionChanged)
+        {
+            interactables = InteractionSystem.FindInteractablesInRadius(actor);
+            _currentInteractables = interactables;
+            _currentInteractableIndex = -1;
+        }
+        else
+        {
+            // Use cached interactables
+            interactables = _currentInteractables;
+        }
+        
+        // If interact button was just pressed
+        if (interactPressed && !_previousInteractPressed)
+        {
+            if (interactables.Count == 0)
+            {
+                // No interactables available
+                _previousInteractPressed = true;
+                return null;
+            }
+            else if (interactables.Count == 1)
+            {
+                // Only one interactable - interact with it directly
+                _currentInteractableIndex = 0;
+                _previousInteractPressed = true;
+                GridThingInstance instance = MapQuery.GetGridThing(interactables[0]);
+                InteractionOptionDefinition interactionType = GetInteractionTypeForInstance(instance);
+                return new InteractionIntent(interactables[0], interactionType);
+            }
+            else
+            {
+                // Multiple interactables - cycle through them
+                _currentInteractableIndex = (_currentInteractableIndex + 1) % interactables.Count;
+                _previousInteractPressed = true;
+                GridThingInstance instance = MapQuery.GetGridThing(interactables[_currentInteractableIndex]);
+                InteractionOptionDefinition interactionType = GetInteractionTypeForInstance(instance);
+                return new InteractionIntent(interactables[_currentInteractableIndex], interactionType);
+            }
+        }
+        
+        _previousInteractPressed = interactPressed;
+        return null;
+    }
+    
+    /// <summary>
+    /// Gets the appropriate interaction type for a GridThing instance.
+    /// Gets InteractionOptionDefinition from GridThingDefinition.
+    /// </summary>
+    private InteractionOptionDefinition GetInteractionTypeForInstance(GridThingInstance instance)
+    {
+        if (instance == null || instance.Def == null)
+            return null;
+        
+        // Get interaction options from the GridThingDefinition
+        if (instance.Def.InteractionOptions != null && instance.Def.InteractionOptions.Count > 0)
+        {
+            // Return the first interaction option (can be extended later to select based on state)
+            return instance.Def.InteractionOptions[0];
+        }
+        
+        // Return null if no interaction options are available (uses default interaction)
+        return null;
+    }
+    
+    /// <summary>
+    /// Helper method to check if two lists of GridPosition are equal.
+    /// </summary>
+    private bool ListsEqual(System.Collections.Generic.List<GridPosition> list1, System.Collections.Generic.List<GridPosition> list2)
+    {
+        if (list1 == null && list2 == null)
+            return true;
+        if (list1 == null || list2 == null)
+            return false;
+        if (list1.Count != list2.Count)
+            return false;
+        
+        for (int i = 0; i < list1.Count; i++)
+        {
+            if (list1[i] != list2[i])
+                return false;
+        }
+        
+        return true;
     }
 }

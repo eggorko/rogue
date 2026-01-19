@@ -49,6 +49,10 @@ public abstract class GridThingDefinition : ScriptableObject
     [Tooltip("Optional interaction prompt text")]
     public string InteractionPromptText;
     
+    [Header("Interactions")]
+    [Tooltip("List of interaction options available for this GridThing (e.g., Open, Close, Lock, Unlock, PickLock)")]
+    public List<InteractionOptionDefinition> InteractionOptions = new List<InteractionOptionDefinition>();
+    
     // Behavior methods - override in subclasses
     
     /// <summary>
