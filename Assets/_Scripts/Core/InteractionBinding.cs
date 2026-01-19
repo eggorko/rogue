@@ -8,8 +8,8 @@ using UnityEngine;
 /// </summary>
 public abstract class InteractionBinding : ScriptableObject
 {
-    [Tooltip("The interaction option (e.g., Open, Close)")]
-    public InteractionOptionDefinition Option;
+    [Tooltip("The interaction option identifier (e.g., 'Open', 'Close')")]
+    public string OptionId;
 
     // These lists are populated by subclasses in SetupBinding
     protected List<InteractionCondition> Conditions = new List<InteractionCondition>();

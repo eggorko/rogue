@@ -9,9 +9,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d132e273c064049bfaa00e64f4fc54b1, type: 3}
-  m_Name: Close_InteractionOptionDefinition
-  m_EditorClassIdentifier: Assembly-CSharp::InteractionOptionDefinition
-  Id: ic
-  DisplayName: Close
-  Description: 
+  m_Script: {fileID: 11500000, guid: 467914b89b84e435d9a8c48a60c842b7, type: 3}
+  m_Name: OpenDoorBinding
+  m_EditorClassIdentifier: Assembly-CSharp::OpenDoorInteractionBinding
+  OptionId: Open

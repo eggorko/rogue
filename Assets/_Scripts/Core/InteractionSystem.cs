@@ -11,7 +11,7 @@ public static class InteractionSystem
     /// Attempts to interact with a GridThing at the specified position.
     /// Returns true if interaction was successful.
     /// </summary>
-    public static bool TryInteract(GridPosition position, Actor interactor, InteractionOptionDefinition interactionType = null)
+    public static bool TryInteract(GridPosition position, Actor interactor, string interactionType = null)
     {
         if (interactor == null)
             return false;
@@ -97,11 +97,11 @@ public static class InteractionSystem
     /// <summary>
     /// Gets a list of valid interaction options for a specific GridThing.
     /// </summary>
-    public static List<InteractionOptionDefinition> GetValidInteractions(GridPosition position, Actor interactor)
+    public static List<string> GetValidInteractions(GridPosition position, Actor interactor)
     {
         GridThingInstance instance = MapQuery.GetGridThing(position);
         if (instance == null || instance.Def == null)
-            return new List<InteractionOptionDefinition>();
+            return new List<string>();
             
         InteractionContext ctx = new InteractionContext(interactor, position);
         return instance.Def.GetValidInteractions(instance, ctx);

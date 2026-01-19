@@ -1,9 +1,9 @@
 public class InteractionCommand : IActorCommand
 {
     private readonly GridPosition _position;
-    private readonly InteractionOptionDefinition _interactionType;
+    private readonly string _interactionType;
 
-    public InteractionCommand(GridPosition position, InteractionOptionDefinition interactionType = null)
+    public InteractionCommand(GridPosition position, string interactionType = null)
     {
         _position = position;
         _interactionType = interactionType;

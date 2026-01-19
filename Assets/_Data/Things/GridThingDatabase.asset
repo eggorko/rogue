@@ -13,5 +13,4 @@ MonoBehaviour:
   m_Name: GridThingDatabase
   m_EditorClassIdentifier: Assembly-CSharp::GridThingDatabase
   gridThings:
-  - {fileID: 11400000, guid: 5e1b78d6e1fb34049a209b5be23467d2, type: 2}
-  - {fileID: 11400000, guid: 69eb6f3f917be4858b3ac3aaf6d1b4d1, type: 2}
+  - {fileID: 11400000, guid: 6a58e1edd259b45a9ac6da94beb950c0, type: 2}

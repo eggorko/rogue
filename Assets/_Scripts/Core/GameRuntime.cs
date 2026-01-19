@@ -72,6 +72,7 @@ public class GameRuntime : MonoBehaviour
     
         _currentMapData.AddActor(new GridPosition(-3, -3), _player);
         _currentMapData.PlaceGridThing(gridThingDatabase.gridThings[0], new GridPosition(-2, -2));
+        _currentMapData.PlaceGridThing(gridThingDatabase.gridThings[1], new GridPosition(-1, -2));
         
         mapVizualizer.VisualizeActors(_currentMapData);
         mapVizualizer.VisualizeThings(_currentMapData);

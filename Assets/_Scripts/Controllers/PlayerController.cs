@@ -398,7 +398,7 @@ public class PlayerController : Controller
                         currentIndex = (currentIndex + 1) % optionCount;
                     }
                     
-                    Debug.Log($"Cycled to interaction option: {instance.Def.InteractionOptions[currentIndex].DisplayName}");
+                    Debug.Log($"Cycled to interaction option: {instance.Def.InteractionOptions[currentIndex]}");
                     _interactionOptionIndices[instance] = currentIndex;
                 }
             }
@@ -421,7 +421,7 @@ public class PlayerController : Controller
                 _currentInteractableIndex = 0;
                 _previousInteractPressed = true;
                 GridThingInstance instance = MapQuery.GetGridThing(interactables[0]);
-                InteractionOptionDefinition interactionType = GetInteractionTypeForInstance(instance);
+                string interactionType = GetInteractionTypeForInstance(instance);
                 return new InteractionCommand(interactables[0], interactionType);
             }
             else
@@ -430,7 +430,7 @@ public class PlayerController : Controller
                 _currentInteractableIndex = (_currentInteractableIndex + 1) % interactables.Count;
                 _previousInteractPressed = true;
                 GridThingInstance instance = MapQuery.GetGridThing(interactables[_currentInteractableIndex]);
-                InteractionOptionDefinition interactionType = GetInteractionTypeForInstance(instance);
+                string interactionType = GetInteractionTypeForInstance(instance);
                 return new InteractionCommand(interactables[_currentInteractableIndex], interactionType);
             }
         }
@@ -441,10 +441,9 @@ public class PlayerController : Controller
     
     /// <summary>
     /// Gets the appropriate interaction type for a GridThing instance.
-    /// Gets InteractionOptionDefinition from GridThingDefinition.
-    /// Returns the currently selected interaction option (selected via CircleInteraction).
+    /// Returns the currently selected interaction option ID (selected via CircleInteraction).
     /// </summary>
-    private InteractionOptionDefinition GetInteractionTypeForInstance(GridThingInstance instance)
+    private string GetInteractionTypeForInstance(GridThingInstance instance)
     {
         if (instance == null || instance.Def == null)
             return null;

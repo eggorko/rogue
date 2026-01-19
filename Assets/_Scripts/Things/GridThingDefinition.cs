@@ -68,27 +68,21 @@ public class GridThingDefinition : ScriptableObject
     [Tooltip("List of interactions available for this GridThing")]
     public List<InteractionBinding> Interactions = new List<InteractionBinding>();
     
-    [SerializeField]
-    [UnityEngine.Serialization.FormerlySerializedAs("InteractionOptions")]
-    [Tooltip("Legacy list of interaction options. New definitions should use Interactions list.")]
-    private List<InteractionOptionDefinition> _legacyInteractionOptions = new List<InteractionOptionDefinition>();
-    
     /// <summary>
-    /// Gets all available interaction options (merged from legacy and new bindings).
+    /// Gets all available interaction option IDs.
     /// </summary>
-    public List<InteractionOptionDefinition> InteractionOptions
+    public List<string> InteractionOptions
     {
         get
         {
-            var options = new List<InteractionOptionDefinition>();
-            if (_legacyInteractionOptions != null) options.AddRange(_legacyInteractionOptions);
+            var options = new List<string>();
             if (Interactions != null)
             {
                 foreach (var binding in Interactions)
                 {
-                    if (binding != null && binding.Option != null && !options.Contains(binding.Option))
+                    if (binding != null && !string.IsNullOrEmpty(binding.OptionId) && !options.Contains(binding.OptionId))
                     {
-                        options.Add(binding.Option);
+                        options.Add(binding.OptionId);
                     }
                 }
             }
@@ -99,37 +93,21 @@ public class GridThingDefinition : ScriptableObject
     /// <summary>
     /// Gets all interaction options that are currently valid/met.
     /// </summary>
-    public virtual List<InteractionOptionDefinition> GetValidInteractions(GridThingInstance instance, InteractionContext ctx)
+    public virtual List<string> GetValidInteractions(GridThingInstance instance, InteractionContext ctx)
     {
-        var validOptions = new List<InteractionOptionDefinition>();
+        var validOptions = new List<string>();
         
-        // Check new bindings
+        // Check bindings
         if (Interactions != null)
         {
             foreach (var binding in Interactions)
             {
                 if (binding != null && binding.CanInteract(instance, ctx))
                 {
-                    if (binding.Option != null && !validOptions.Contains(binding.Option))
+                    if (!string.IsNullOrEmpty(binding.OptionId) && !validOptions.Contains(binding.OptionId))
                     {
-                        validOptions.Add(binding.Option);
+                        validOptions.Add(binding.OptionId);
                     }
-                }
-            }
-        }
-        
-        // Check legacy options
-        if (_legacyInteractionOptions != null)
-        {
-            foreach (var opt in _legacyInteractionOptions)
-            {
-                if (validOptions.Contains(opt)) continue;
-                
-                // Construct context for this option
-                var testCtx = new InteractionContext(ctx.Interactor, ctx.InteractionPosition, opt);
-                if (CanInteract(instance, testCtx))
-                {
-                    validOptions.Add(opt);
                 }
             }
         }
@@ -147,19 +125,16 @@ public class GridThingDefinition : ScriptableObject
         if (instance == null) return false;
         
         // If a specific interaction type is requested
-        if (ctx.InteractionType != null)
+        if (!string.IsNullOrEmpty(ctx.InteractionType))
         {
             // Check bindings
             foreach (var binding in Interactions)
             {
-                if (binding != null && binding.Option == ctx.InteractionType)
+                if (binding != null && binding.OptionId == ctx.InteractionType)
                 {
                     return binding.CanInteract(instance, ctx);
                 }
             }
-            
-            // Legacy check handled by caller or fallback?
-            // Base implementation assumes false if not in bindings.
             return false;
         }
         else
@@ -169,10 +144,6 @@ public class GridThingDefinition : ScriptableObject
             {
                 if (binding != null && binding.CanInteract(instance, ctx)) return true;
             }
-            
-            // Legacy check: if list has items, assume we can interact?
-            if (_legacyInteractionOptions != null && _legacyInteractionOptions.Count > 0) return true;
-            
             return false;
         }
     }
@@ -184,11 +155,11 @@ public class GridThingDefinition : ScriptableObject
     {
         if (instance == null) return;
         
-        if (ctx.InteractionType != null)
+        if (!string.IsNullOrEmpty(ctx.InteractionType))
         {
             foreach (var binding in Interactions)
             {
-                if (binding != null && binding.Option == ctx.InteractionType)
+                if (binding != null && binding.OptionId == ctx.InteractionType)
                 {
                     binding.Interact(instance, ctx);
                     return;
