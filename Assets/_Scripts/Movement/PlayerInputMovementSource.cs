@@ -7,10 +7,12 @@ public class PlayerInputMovementSource : MovementSource
     [Header("Input Actions")]
     [SerializeField] private InputActionAsset inputActions;
     [SerializeField] private string actionMapName = "Player";
+    [SerializeField] private string uiActionMapName = "UI";
     [SerializeField] private string moveActionName = "Move";
     [SerializeField] private string jumpActionName = "Jump";
     [SerializeField] private string sprintActionName = "Sprint";
     [SerializeField] private string interactActionName = "Interact";
+    [SerializeField] private string circleInteractionActionName = "CircleInteraction";
     
     [Header("Movement Options")]
     [Tooltip("If enabled, movement only triggers on key press (not while held)")]
@@ -26,10 +28,12 @@ public class PlayerInputMovementSource : MovementSource
     [SerializeField] private bool disableDiagonalInput = true;
     
     private InputActionMap _actionMap;
+    private InputActionMap _uiActionMap;
     private InputAction _moveAction;
     private InputAction _jumpAction;
     private InputAction _sprintAction;
     private InputAction _interactAction;
+    private InputAction _circleInteractionAction;
     
     // State tracking for one-move-per-press and held movement delay
     private Vector2 _previousInput;
@@ -40,6 +44,10 @@ public class PlayerInputMovementSource : MovementSource
     private System.Collections.Generic.List<GridPosition> _currentInteractables = new System.Collections.Generic.List<GridPosition>();
     private int _currentInteractableIndex = -1;
     private bool _previousInteractPressed = false;
+    
+    // State tracking for interaction option cycling per instance
+    private System.Collections.Generic.Dictionary<GridThingInstance, int> _interactionOptionIndices = new System.Collections.Generic.Dictionary<GridThingInstance, int>();
+    private bool _previousCircleInteractionPressed = false;
     
     // Track actor position to only update interactables when position changes
     private GridPosition _lastActorPosition = new GridPosition(int.MinValue, int.MinValue);
@@ -58,6 +66,12 @@ public class PlayerInputMovementSource : MovementSource
                 _interactAction = _actionMap.FindAction(interactActionName);
             }
             
+            _uiActionMap = inputActions.FindActionMap(uiActionMapName);
+            if (_uiActionMap != null)
+            {
+                _circleInteractionAction = _uiActionMap.FindAction(circleInteractionActionName);
+            }
+            
             if (_moveAction != null)
             {
                 _moveAction.Enable();
@@ -74,6 +88,10 @@ public class PlayerInputMovementSource : MovementSource
             {
                 _interactAction.Enable();
             }
+            if (_circleInteractionAction != null)
+            {
+                _circleInteractionAction.Enable();
+            }
         }
         
         // Reset state tracking
@@ -84,6 +102,8 @@ public class PlayerInputMovementSource : MovementSource
         _trackedActor = null;
         _currentInteractables.Clear();
         _currentInteractableIndex = -1;
+        _interactionOptionIndices.Clear();
+        _previousCircleInteractionPressed = false;
     }
 
     private void OnDisable()
@@ -103,6 +123,10 @@ public class PlayerInputMovementSource : MovementSource
         if (_interactAction != null)
         {
             _interactAction.Disable();
+        }
+        if (_circleInteractionAction != null)
+        {
+            _circleInteractionAction.Disable();
         }
     }
 
@@ -308,6 +332,80 @@ public class PlayerInputMovementSource : MovementSource
             interactables = _currentInteractables;
         }
         
+        // Handle CircleInteraction input to cycle through interaction options
+        // This needs to run every frame, not just when interact is pressed
+        bool circleInteractionPressed = false;
+        if (_circleInteractionAction != null)
+        {
+            circleInteractionPressed = _circleInteractionAction.WasPressedThisFrame();
+        }
+        
+        if (circleInteractionPressed && !_previousCircleInteractionPressed)
+        {
+            // Determine which interactable to cycle options for
+            int targetInteractableIndex = -1;
+            if (interactables.Count == 1)
+            {
+                // If there's only one interactable, use it
+                targetInteractableIndex = 0;
+            }
+            else if (interactables.Count > 1 && _currentInteractableIndex >= 0 && _currentInteractableIndex < interactables.Count)
+            {
+                // If there are multiple interactables, use the currently selected one
+                targetInteractableIndex = _currentInteractableIndex;
+            }
+            
+            // Cycle through interaction options if we have a valid interactable
+            if (targetInteractableIndex >= 0)
+            {
+                GridThingInstance instance = MapQuery.GetGridThing(interactables[targetInteractableIndex]);
+                if (instance != null && instance.Def != null && 
+                    instance.Def.InteractionOptions != null && instance.Def.InteractionOptions.Count > 1)
+                {
+                    // Initialize index for this instance if not present
+                    if (!_interactionOptionIndices.ContainsKey(instance))
+                    {
+                        _interactionOptionIndices[instance] = 0;
+                    }
+                    
+                    int currentIndex = _interactionOptionIndices[instance];
+                    int optionCount = instance.Def.InteractionOptions.Count;
+                    
+                    // Check which control was active to determine direction
+                    // Up arrow cycles forward, down arrow cycles backward
+                    if (_circleInteractionAction.activeControl != null)
+                    {
+                        string controlPath = _circleInteractionAction.activeControl.path;
+                        if (controlPath.Contains("upArrow"))
+                        {
+                            // Up arrow - cycle forward
+                            currentIndex = (currentIndex + 1) % optionCount;
+                        }
+                        else if (controlPath.Contains("downArrow"))
+                        {
+                            // Down arrow - cycle backward
+                            currentIndex = (currentIndex - 1 + optionCount) % optionCount;
+                        }
+                        else
+                        {
+                            // Default to forward if we can't determine
+                            currentIndex = (currentIndex + 1) % optionCount;
+                        }
+                    }
+                    else
+                    {
+                        // Default to forward if no active control
+                        currentIndex = (currentIndex + 1) % optionCount;
+                    }
+                    
+                    Debug.Log($"Cycled to interaction option: {instance.Def.InteractionOptions[currentIndex].DisplayName}");
+                    _interactionOptionIndices[instance] = currentIndex;
+                }
+            }
+        }
+        
+        _previousCircleInteractionPressed = circleInteractionPressed;
+        
         // If interact button was just pressed
         if (interactPressed && !_previousInteractPressed)
         {
@@ -344,6 +442,7 @@ public class PlayerInputMovementSource : MovementSource
     /// <summary>
     /// Gets the appropriate interaction type for a GridThing instance.
     /// Gets InteractionOptionDefinition from GridThingDefinition.
+    /// Returns the currently selected interaction option (selected via CircleInteraction).
     /// </summary>
     private InteractionOptionDefinition GetInteractionTypeForInstance(GridThingInstance instance)
     {
@@ -351,14 +450,21 @@ public class PlayerInputMovementSource : MovementSource
             return null;
         
         // Get interaction options from the GridThingDefinition
-        if (instance.Def.InteractionOptions != null && instance.Def.InteractionOptions.Count > 0)
+        if (instance.Def.InteractionOptions == null || instance.Def.InteractionOptions.Count == 0)
         {
-            // Return the first interaction option (can be extended later to select based on state)
-            return instance.Def.InteractionOptions[0];
+            // Return null if no interaction options are available (uses default interaction)
+            return null;
         }
         
-        // Return null if no interaction options are available (uses default interaction)
-        return null;
+        // Initialize index for this instance if not present
+        if (!_interactionOptionIndices.ContainsKey(instance))
+        {
+            _interactionOptionIndices[instance] = 0;
+        }
+        
+        // Return the currently selected interaction option
+        int selectedIndex = _interactionOptionIndices[instance];
+        return instance.Def.InteractionOptions[selectedIndex];
     }
     
     /// <summary>
