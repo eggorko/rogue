@@ -1,10 +1,16 @@
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "DebugLogEffect", menuName = "Rogue/Interaction Effects/Debug Log")]
+// Plain C# class implementation
 public class DebugLogEffect : InteractionEffect
 {
     public string Message;
-    public bool LogToConsole = true;
+    public bool LogToConsole;
+
+    public DebugLogEffect(string message, bool logToConsole = true)
+    {
+        Message = message;
+        LogToConsole = logToConsole;
+    }
 
     public override void Execute(GridThingInstance instance, InteractionContext ctx)
     {

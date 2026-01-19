@@ -1,18 +1,18 @@
-using System.Collections.Generic;
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "ModifyStateEffect", menuName = "Rogue/Interaction Effects/Modify State")]
+// Plain C# class implementation
 public class ModifyStateEffect : InteractionEffect
 {
-    [Header("State Changes")]
-    [Tooltip("States to add to the object")]
     public GridThingState StatesToAdd;
-    
-    [Tooltip("States to remove from the object")]
     public GridThingState StatesToRemove;
-    
-    [Tooltip("If true, toggles the specified states (Add if missing, Remove if present)")]
-    public bool ToggleMode = false;
+    public bool ToggleMode;
+
+    public ModifyStateEffect(GridThingState toAdd = GridThingState.None, GridThingState toRemove = GridThingState.None, bool toggle = false)
+    {
+        StatesToAdd = toAdd;
+        StatesToRemove = toRemove;
+        ToggleMode = toggle;
+    }
 
     public override void Execute(GridThingInstance instance, InteractionContext ctx)
     {
@@ -20,19 +20,15 @@ public class ModifyStateEffect : InteractionEffect
 
         if (ToggleMode)
         {
-            // Toggle Logic: XOR
-            // If bit is set in StatesToAdd, flip it in instance.State
-            // Note: Using StatesToAdd as the "Toggle Mask"
             instance.State ^= StatesToAdd;
         }
         else
         {
-            // Remove first, then add
             instance.RemoveState(StatesToRemove);
             instance.AddState(StatesToAdd);
         }
 
-        // Notify system of change
+        // Notify system
         if (GameRuntime.Instance != null && GameRuntime.Instance.CurrentMapData != null)
         {
             GameRuntime.Instance.CurrentMapData.SetGridThingState(instance.InstanceId, instance.State);

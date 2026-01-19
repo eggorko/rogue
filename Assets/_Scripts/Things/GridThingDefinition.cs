@@ -17,7 +17,6 @@ public enum GridThingFlags
 /// Defines behavior via configurable Interactions and flags.
 /// </summary>
 [CreateAssetMenu(fileName = "NewGridThingDefinition", menuName = "Rogue/GridThing Definition")]
-[Serializable]
 public class GridThingDefinition : ScriptableObject
 {
     [Header("Identity")]
@@ -87,7 +86,7 @@ public class GridThingDefinition : ScriptableObject
             {
                 foreach (var binding in Interactions)
                 {
-                    if (binding.Option != null && !options.Contains(binding.Option))
+                    if (binding != null && binding.Option != null && !options.Contains(binding.Option))
                     {
                         options.Add(binding.Option);
                     }
@@ -109,7 +108,7 @@ public class GridThingDefinition : ScriptableObject
         {
             foreach (var binding in Interactions)
             {
-                if (CheckConditions(binding, instance, ctx))
+                if (binding != null && binding.CanInteract(instance, ctx))
                 {
                     if (binding.Option != null && !validOptions.Contains(binding.Option))
                     {
@@ -147,25 +146,20 @@ public class GridThingDefinition : ScriptableObject
     {
         if (instance == null) return false;
         
-        // 1. Check legacy/override logic if Interactions is empty?
-        // But this is the base method.
-        
         // If a specific interaction type is requested
         if (ctx.InteractionType != null)
         {
             // Check bindings
             foreach (var binding in Interactions)
             {
-                if (binding.Option == ctx.InteractionType)
+                if (binding != null && binding.Option == ctx.InteractionType)
                 {
-                    return CheckConditions(binding, instance, ctx);
+                    return binding.CanInteract(instance, ctx);
                 }
             }
             
-            // Fallback: If it's in legacy options, assume true (old behavior relied on subclasses to filter, 
-            // but base CanInteract returned false. So if we are here, and no subclass override, it's false).
-            // But wait, if _legacyInteractionOptions has it, but no binding... we don't know what to do.
-            // So default false is correct.
+            // Legacy check handled by caller or fallback?
+            // Base implementation assumes false if not in bindings.
             return false;
         }
         else
@@ -173,7 +167,7 @@ public class GridThingDefinition : ScriptableObject
             // Check if ANY interaction is possible
             foreach (var binding in Interactions)
             {
-                if (CheckConditions(binding, instance, ctx)) return true;
+                if (binding != null && binding.CanInteract(instance, ctx)) return true;
             }
             
             // Legacy check: if list has items, assume we can interact?
@@ -181,29 +175,6 @@ public class GridThingDefinition : ScriptableObject
             
             return false;
         }
-    }
-    
-    protected bool CheckConditions(InteractionBinding binding, GridThingInstance instance, InteractionContext ctx)
-    {
-        // Check Conditions
-        if (binding.Conditions != null)
-        {
-            foreach (var condition in binding.Conditions)
-            {
-                if (condition != null && !condition.IsMet(instance, ctx)) return false;
-            }
-        }
-        
-        // Check Effects (some might have internal requirements)
-        if (binding.Effects != null)
-        {
-            foreach (var effect in binding.Effects)
-            {
-                if (effect != null && !effect.CanExecute(instance, ctx)) return false;
-            }
-        }
-        
-        return true;
     }
     
     /// <summary>
@@ -217,12 +188,9 @@ public class GridThingDefinition : ScriptableObject
         {
             foreach (var binding in Interactions)
             {
-                if (binding.Option == ctx.InteractionType)
+                if (binding != null && binding.Option == ctx.InteractionType)
                 {
-                    if (CheckConditions(binding, instance, ctx))
-                    {
-                        ExecuteBinding(binding, instance, ctx);
-                    }
+                    binding.Interact(instance, ctx);
                     return;
                 }
             }
@@ -232,22 +200,11 @@ public class GridThingDefinition : ScriptableObject
             // Default interaction (first valid)
             foreach (var binding in Interactions)
             {
-                if (CheckConditions(binding, instance, ctx))
+                if (binding != null && binding.CanInteract(instance, ctx))
                 {
-                    ExecuteBinding(binding, instance, ctx);
+                    binding.Interact(instance, ctx);
                     return;
                 }
-            }
-        }
-    }
-    
-    protected void ExecuteBinding(InteractionBinding binding, GridThingInstance instance, InteractionContext ctx)
-    {
-        if (binding.Effects != null)
-        {
-            foreach (var effect in binding.Effects)
-            {
-                if (effect != null) effect.Execute(instance, ctx);
             }
         }
     }
@@ -268,7 +225,7 @@ public class GridThingDefinition : ScriptableObject
         // Default implementation for generic lockables
         if (!IsLocked(instance)) return true;
         
-        int requiredLevel = instance.LockLevel ?? 0; // Or some default
+        int requiredLevel = instance.LockLevel ?? 0;
         
         if (ctx.KeyLevel >= requiredLevel)
         {

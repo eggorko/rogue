@@ -1,12 +1,12 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
 /// Base class for interaction effects.
 /// Defines what happens when an interaction occurs.
+/// Pure C# class, not a ScriptableObject.
 /// </summary>
-public abstract class InteractionEffect : ScriptableObject
+public abstract class InteractionEffect
 {
     /// <summary>
     /// Checks if this effect can be executed in the current context.

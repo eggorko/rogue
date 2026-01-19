@@ -1,19 +1,71 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Binds an interaction option (verb) to a set of effects (action).
+/// Base class for Interaction Bindings.
+/// A Binding links an Interaction Option (Verb) to Conditions and Effects.
+/// Subclasses define the specific logic in code to avoid Inspector complexity.
 /// </summary>
-[Serializable]
-public class InteractionBinding
+public abstract class InteractionBinding : ScriptableObject
 {
     [Tooltip("The interaction option (e.g., Open, Close)")]
     public InteractionOptionDefinition Option;
 
-    [Tooltip("Conditions that must be met for this interaction to be valid/visible")]
-    public List<InteractionCondition> Conditions = new List<InteractionCondition>();
+    // These lists are populated by subclasses in SetupBinding
+    protected List<InteractionCondition> Conditions = new List<InteractionCondition>();
+    protected List<InteractionEffect> Effects = new List<InteractionEffect>();
+    
+    private bool _isInitialized = false;
 
-    [Tooltip("List of effects to execute when this interaction is triggered")]
-    public List<InteractionEffect> Effects = new List<InteractionEffect>();
+    private void InitializeIfNeeded()
+    {
+        if (!_isInitialized)
+        {
+            Conditions.Clear();
+            Effects.Clear();
+            SetupBinding();
+            _isInitialized = true;
+        }
+    }
+
+    protected virtual void OnEnable()
+    {
+        _isInitialized = false;
+    }
+
+    /// <summary>
+    /// Implement this method to add Conditions and Effects to the lists.
+    /// </summary>
+    protected abstract void SetupBinding();
+
+    public virtual bool CanInteract(GridThingInstance instance, InteractionContext ctx)
+    {
+        InitializeIfNeeded();
+        
+        // Check Conditions
+        foreach (var condition in Conditions)
+        {
+            if (condition != null && !condition.IsMet(instance, ctx)) return false;
+        }
+        
+        // Check Effects
+        foreach (var effect in Effects)
+        {
+            if (effect != null && !effect.CanExecute(instance, ctx)) return false;
+        }
+        
+        return true;
+    }
+
+    public virtual void Interact(GridThingInstance instance, InteractionContext ctx)
+    {
+        InitializeIfNeeded();
+        
+        if (!CanInteract(instance, ctx)) return;
+
+        foreach (var effect in Effects)
+        {
+            effect?.Execute(instance, ctx);
+        }
+    }
 }
