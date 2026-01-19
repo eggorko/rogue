@@ -20,37 +20,37 @@ public abstract class Actor : IMovable
     public int InteractionRadius = 1;
     public void ProcessMovement()
     {
-        if (ActorDefinition?.MovementSource != null)
+        if (ActorDefinition?.Controller != null)
         {
-            MovementIntent? movementIntent = ActorDefinition.MovementSource.GetMovementIntent(this);
-           
-            if (movementIntent.HasValue && movementIntent.Value.HasMovement)
-            {
-                var intent = movementIntent.Value;
-                GridPosition destination = CalculateMovementDestination(intent);
-                
-                if (ValidateMovementPath(intent, destination))
-                {
-                    Move(destination);
-                }
-            }
+            IActorCommand command = ActorDefinition.Controller.GetMovementCommand(this);
+            command?.Execute(this);
         }
     }
     
     /// <summary>
-    /// Processes interaction intent from the MovementSource.
+    /// Processes interaction intent from the Controller.
     /// </summary>
     public void ProcessInteraction()
     {
-        if (ActorDefinition?.MovementSource != null)
+        if (ActorDefinition?.Controller != null)
         {
-            InteractionIntent? interactionIntent = ActorDefinition.MovementSource.GetInteractionIntent(this);
-            
-            if (interactionIntent.HasValue)
-            {
-                var intent = interactionIntent.Value;
-                InteractionSystem.TryInteract(intent.Position, this, intent.InteractionType);
-            }
+            IActorCommand command = ActorDefinition.Controller.GetInteractionCommand(this);
+            command?.Execute(this);
+        }
+    }
+
+    public void ApplyMovementIntent(MovementIntent intent)
+    {
+        if (!intent.HasMovement)
+        {
+            return;
+        }
+        
+        GridPosition destination = CalculateMovementDestination(intent);
+                
+        if (ValidateMovementPath(intent, destination))
+        {
+            Move(destination);
         }
     }
 

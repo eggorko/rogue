@@ -13,7 +13,11 @@ MonoBehaviour:
   m_Name: RandomMapGenerator
   m_EditorClassIdentifier: Assembly-CSharp::RandomMapGenerator
   tileDatabase: {fileID: 11400000, guid: 3f5bb31e7d5ed42adb7057896746ba2b, type: 2}
-  gridThingDatabase: {fileID: 0}
-  fillPercentage: 1
-  wallChance: 0.2
-  solidWallChance: 0.2
+  gridThingDatabase: {fileID: 11400000, guid: e074bf899fd474655b2f8cbe2632ffb7, type: 2}
+  tileChances:
+  - chance: 0.8
+    tileDefinition: {fileID: 11400000, guid: 0019bb7cd5f664656b3dcfb1d5464602, type: 2}
+  - chance: 0.2
+    tileDefinition: {fileID: 11400000, guid: 7412025d2ddb04f39999ecd1b1c031b2, type: 2}
+  - chance: 0.3
+    tileDefinition: {fileID: 11400000, guid: 42f73ecd70a0f46448905744c1fa28f7, type: 2}

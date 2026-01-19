@@ -9,10 +9,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 630db9657eb20465f98aaaec551db229, type: 3}
-  m_Name: Wizard
+  m_Script: {fileID: 11500000, guid: 4cd16818e6e2f44e8b0de057056ef784, type: 3}
+  m_Name: Player
   m_EditorClassIdentifier: Assembly-CSharp::ActorDefinition
-  ActorName: Wizard
-  Visual: {fileID: 11400000, guid: 1bd8e38f0d3c84c0fb50d4c0e572bfdc, type: 2}
-  AllowedMovement: 25
-  MovementSource: {fileID: 11400000, guid: 40bc3e44a84644f89bf40a01b610ca11, type: 2}
+  ActorName: Player
+  Visual: {fileID: 11400000, guid: c59d5bf0b7f724f8985609c57f31e626, type: 2}
+  Controller: {fileID: 11400000, guid: 40bc3e44a84644f89bf40a01b610ca11, type: 2}
+  JumpStrength: 2
+  SprintDistance: 1
