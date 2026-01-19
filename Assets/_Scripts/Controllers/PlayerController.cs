@@ -1,8 +1,8 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-[CreateAssetMenu(fileName = "PlayerInputMovementSource", menuName = "Rogue/Movement Source/Player Input")]
-public class PlayerInputMovementSource : MovementSource
+[CreateAssetMenu(fileName = "PlayerController", menuName = "Rogue/Controller/Player")]
+public class PlayerController : Controller
 {
     [Header("Input Actions")]
     [SerializeField] private InputActionAsset inputActions;
@@ -130,7 +130,7 @@ public class PlayerInputMovementSource : MovementSource
         }
     }
 
-    public override MovementIntent? GetMovementIntent(Actor actor)
+    public override IActorCommand GetMovementCommand(Actor actor)
     {
         if (_moveAction == null)
         {
@@ -261,9 +261,9 @@ public class PlayerInputMovementSource : MovementSource
             movementType = MovementType.Sprint;
         }
 
-        //Debug.Log($"PlayerInputMovementSource: {movementType} {direction}");
+        //Debug.Log($"PlayerController: {movementType} {direction}");
 
-        return new MovementIntent(direction, movementType);
+        return new MoveCommand(direction, movementType);
     }
     
     /// <summary>
@@ -300,7 +300,7 @@ public class PlayerInputMovementSource : MovementSource
         return new GridPosition(x, y);
     }
     
-    public override InteractionIntent? GetInteractionIntent(Actor actor)
+    public override IActorCommand GetInteractionCommand(Actor actor)
     {
         if (_interactAction == null)
         {
@@ -422,7 +422,7 @@ public class PlayerInputMovementSource : MovementSource
                 _previousInteractPressed = true;
                 GridThingInstance instance = MapQuery.GetGridThing(interactables[0]);
                 InteractionOptionDefinition interactionType = GetInteractionTypeForInstance(instance);
-                return new InteractionIntent(interactables[0], interactionType);
+                return new InteractionCommand(interactables[0], interactionType);
             }
             else
             {
@@ -431,7 +431,7 @@ public class PlayerInputMovementSource : MovementSource
                 _previousInteractPressed = true;
                 GridThingInstance instance = MapQuery.GetGridThing(interactables[_currentInteractableIndex]);
                 InteractionOptionDefinition interactionType = GetInteractionTypeForInstance(instance);
-                return new InteractionIntent(interactables[_currentInteractableIndex], interactionType);
+                return new InteractionCommand(interactables[_currentInteractableIndex], interactionType);
             }
         }
         

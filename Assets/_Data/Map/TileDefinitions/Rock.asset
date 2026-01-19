@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: Rock
   m_EditorClassIdentifier: Assembly-CSharp::TileDefinition
   Type: 4
-  Flags: 0
+  Flags: 2
   Visual: {fileID: 0}

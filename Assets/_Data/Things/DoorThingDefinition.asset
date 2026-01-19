@@ -28,5 +28,9 @@ MonoBehaviour:
   FallbackTile: {fileID: 11400000, guid: e402ad1d8d71d40849b67364f5add33d, type: 2}
   Flags: 2
   InteractionPromptText: 
+  InteractionOptions:
+  - {fileID: 11400000, guid: d375b3cb5115f4834a4b61dcc178e573, type: 2}
+  - {fileID: 11400000, guid: 8d6b1087af5514a458221a23513fecf2, type: 2}
+  - {fileID: 11400000, guid: ae7976f11b8614fc2ade0dd5eba82c80, type: 2}
   DefaultLockLevel: 0
   StartsLocked: 0

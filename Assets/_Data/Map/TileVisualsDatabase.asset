@@ -12,4 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b301ce498da7c452cbb395b30df685c6, type: 3}
   m_Name: TileVisualsDatabase
   m_EditorClassIdentifier: Assembly-CSharp::TileVisualsDatabase
-  tileVisuals: []
+  tileVisuals:
+  - tileDefinition: {fileID: 11400000, guid: 0019bb7cd5f664656b3dcfb1d5464602, type: 2}
+    tileVisual: {fileID: 11400000, guid: 4fd7ffbfe541c4a3d9fd7c1ac586ed84, type: 2}
+  - tileDefinition: {fileID: 11400000, guid: 42f73ecd70a0f46448905744c1fa28f7, type: 2}
+    tileVisual: {fileID: 11400000, guid: fb81034ef43f4403bb774162f0c03cc6, type: 2}
+  - tileDefinition: {fileID: 11400000, guid: 7412025d2ddb04f39999ecd1b1c031b2, type: 2}
+    tileVisual: {fileID: 11400000, guid: 5f338ccb72720454fa564591a043832b, type: 2}

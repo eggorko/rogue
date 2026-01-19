@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d132e273c064049bfaa00e64f4fc54b1, type: 3}
   m_Name: Close_InteractionOptionDefinition
   m_EditorClassIdentifier: Assembly-CSharp::InteractionOptionDefinition
-  Id: 
-  DisplayName: 
+  Id: ic
+  DisplayName: Close
   Description: 

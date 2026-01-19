@@ -12,6 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: aafa0889cd5844e23ae28abe5c82902e, type: 3}
   m_Name: NPCDatabase
   m_EditorClassIdentifier: Assembly-CSharp::NPCDatabase
-  npcs:
-  - ActorName: Wizard
-    ActorDefinition: {fileID: 11400000, guid: faf90139612674a7d9c0dc9bb286984c, type: 2}
+  npcs: []

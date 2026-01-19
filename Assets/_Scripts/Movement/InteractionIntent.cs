@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 
 /// <summary>
-/// Represents an interaction intent from a MovementSource.
+/// Represents an interaction intent from a Controller.
 /// Encapsulates the position to interact with and the type of interaction.
 /// </summary>
 [Serializable]

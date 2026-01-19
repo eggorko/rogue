@@ -28,7 +28,7 @@ public enum MovementType
 }
 
 /// <summary>
-/// Represents a movement intent from a MovementSource.
+/// Represents a movement intent from a Controller.
 /// Encapsulates both the direction (GridPosition) and the type of movement.
 /// </summary>
 [Serializable]

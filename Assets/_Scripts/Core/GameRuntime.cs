@@ -33,10 +33,13 @@ public class GameRuntime : MonoBehaviour
     [Header("Actors")]
     public NPCDatabase npcDatabase;
 
+    public ActorDefinition playerDefinition;
+
     [Header("GridThings")]
     public GridThingDatabase gridThingDatabase;
 
     public List<Actor> Actors = new List<Actor>();
+
 
     private void Awake()
     {
@@ -65,14 +68,41 @@ public class GameRuntime : MonoBehaviour
     public void Start(){
         GenerateMap();
 
-        Actor npc = npcDatabase.npcs[0].Clone() as Actor;
-        Actors.Add(npc);
+        Actor player = CreateActorInstance(playerDefinition);
+        
+        Actors.Add(player);
 
-        _currentMapData.AddActor(new GridPosition(-3, -3), npc);
+        _currentMapData.AddActor(new GridPosition(-3, -3), player);
         _currentMapData.PlaceGridThing(gridThingDatabase.gridThings[0], new GridPosition(-2, -2));
         
         mapVizualizer.VisualizeActors(_currentMapData);
         mapVizualizer.VisualizeThings(_currentMapData);
+    }
+
+    public Actor CreateActorInstance(ActorDefinition definition)
+    {
+        if (definition == null)
+        {
+            Debug.LogError("Cannot create actor instance: ActorDefinition is null");
+            return null;
+        }
+
+        Actor actor;
+        
+        // Determine if this is a player or NPC based on the definition
+        if (definition == playerDefinition)
+        {
+            actor = new Player(definition);
+        }
+        else
+        {
+            actor = new NPC(definition);
+        }
+
+        // Set the actor name from the definition
+        actor.ActorName = definition.ActorName;
+
+        return actor;
     }
 
     public void Update()
