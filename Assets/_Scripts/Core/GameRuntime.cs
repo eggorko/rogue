@@ -48,6 +48,13 @@ public class GameRuntime : MonoBehaviour
 
         Instance = this;
         DontDestroyOnLoad(gameObject);
+
+        // Ensure ActionManager exists
+        if (GetComponent<ActionManager>() == null)
+        {
+            gameObject.AddComponent<ActionManager>();
+        }
+
         Initialize();
     }
 

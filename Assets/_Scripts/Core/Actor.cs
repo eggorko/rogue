@@ -31,7 +31,10 @@ public abstract class Actor : IMovable
                 
                 if (ValidateMovementPath(intent, destination))
                 {
-                    Move(destination);
+                    if (ActionManager.Instance != null)
+                        ActionManager.Instance.Schedule(new MoveAction(this, destination));
+                    else
+                        Move(destination);
                 }
             }
         }
@@ -49,7 +52,10 @@ public abstract class Actor : IMovable
             if (interactionIntent.HasValue)
             {
                 var intent = interactionIntent.Value;
-                InteractionSystem.TryInteract(intent.Position, this, intent.InteractionType);
+                if (ActionManager.Instance != null)
+                    ActionManager.Instance.Schedule(new InteractAction(this, intent.Position, intent.InteractionType));
+                else
+                    InteractionSystem.TryInteract(intent.Position, this, intent.InteractionType);
             }
         }
     }
