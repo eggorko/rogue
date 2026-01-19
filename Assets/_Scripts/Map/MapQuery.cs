@@ -36,9 +36,6 @@ public static class MapQuery
         if (tile == null || tile.tileDefinition == null)
             return false;
 
-        if (GridThingBlocksMovement(position))
-            return false;
-
         if (tile.tileDefinition.Type == TileType.Ground)
         {
             return true;
@@ -96,58 +93,5 @@ public static class MapQuery
         return null;
     }
 
-    public static GridThingInstance GetGridThing(GridPosition position)
-    {
-        if (_mapData == null)
-            return null;
-        
-        return _mapData.GetGridThing(position);
-    }
-
-    public static GridThingInstance GetGridThingById(int instanceId)
-    {
-        if (_mapData == null)
-            return null;
-        
-        return _mapData.GetGridThingById(instanceId);
-    }
-
-    public static bool HasGridThing(GridPosition position)
-    {
-        return GetGridThing(position) != null;
-    }
-
-    public static T GetGridThingDefinition<T>(GridPosition position) where T : GridThingDefinition
-    {
-        GridThingInstance instance = GetGridThing(position);
-        if (instance == null || instance.Def == null)
-            return null;
-        
-        return instance.Def as T;
-    }
-    
-    public static bool GridThingBlocksMovement(GridPosition position)
-    {
-        GridThingInstance instance = GetGridThing(position);
-        if (instance == null || instance.Def == null)
-            return false;
-        return instance.Def.BlocksMovement(instance);
-    }
-    
-    public static bool GridThingBlocksLOS(GridPosition position)
-    {
-        GridThingInstance instance = GetGridThing(position);
-        if (instance == null || instance.Def == null)
-            return false;        
-        return instance.Def.BlocksLOS(instance);
-    }
-
-    public static bool GridThingBlocksJump(GridPosition position)
-    {
-        GridThingInstance instance = GetGridThing(position);
-        if (instance == null || instance.Def == null)
-            return false;  
-        return instance.Def.BlocksJump(instance);
-    }
 
 }

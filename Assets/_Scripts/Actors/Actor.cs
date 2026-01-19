@@ -13,11 +13,6 @@ public abstract class Actor : IMovable
     
     public TileType BaseMovementType;
     public List<TileDefinition> AllowedTileDefinitions = new List<TileDefinition>();
-    
-    /// <summary>
-    /// Interaction radius in tiles. Default is 1 (all 8 directions).
-    /// </summary>
-    public int InteractionRadius = 1;
     public void ProcessMovement()
     {
         if (ActorDefinition?.Controller != null)
@@ -27,17 +22,6 @@ public abstract class Actor : IMovable
         }
     }
     
-    /// <summary>
-    /// Processes interaction intent from the Controller.
-    /// </summary>
-    public void ProcessInteraction()
-    {
-        if (ActorDefinition?.Controller != null)
-        {
-            IActorCommand command = ActorDefinition.Controller.GetInteractionCommand(this);
-            command?.Execute(this);
-        }
-    }
 
     public void ApplyMovementIntent(MovementIntent intent)
     {
@@ -115,7 +99,7 @@ public abstract class Actor : IMovable
 
             if (BlocksJumping(tile, intermediatePos))
             {
-                Debug.Log($"Actor {ActorName} cannot jump over {intermediatePos} - tile or GridThing blocks jumping");
+                Debug.Log($"Actor {ActorName} cannot jump over {intermediatePos} - tile blocks jumping");
                 return false;
             }
         }
@@ -131,19 +115,13 @@ public abstract class Actor : IMovable
     }
     
     /// <summary>
-    /// Checks if a tile or GridThing blocks jumping by checking the BlocksJump flag.
+    /// Checks if a tile blocks jumping by checking the BlocksJump flag.
     /// Can be overridden for custom jump blocking logic.
     /// </summary>
     protected virtual bool BlocksJumping(TileData tile, GridPosition position)
     {
         // Check if tile has BlocksJump flag set
         if ((tile.Flags & TileFlags.BlocksJump) != 0)
-        {
-            return true;
-        }
-        
-        // Check if GridThing at this position blocks jumping
-        if (MapQuery.GridThingBlocksJump(position))
         {
             return true;
         }
