@@ -1,15 +1,12 @@
 public class InteractionCommand : IActorCommand
 {
-    private readonly InteractionIntent _intent;
+    private readonly GridPosition _position;
+    private readonly InteractionOptionDefinition _interactionType;
 
     public InteractionCommand(GridPosition position, InteractionOptionDefinition interactionType = null)
-        : this(new InteractionIntent(position, interactionType))
     {
-    }
-
-    public InteractionCommand(InteractionIntent intent)
-    {
-        _intent = intent;
+        _position = position;
+        _interactionType = interactionType;
     }
 
     public void Execute(Actor actor)
@@ -19,6 +16,6 @@ public class InteractionCommand : IActorCommand
             return;
         }
 
-        InteractionSystem.TryInteract(_intent.Position, actor, _intent.InteractionType);
+        InteractionSystem.TryInteract(_position, actor, _interactionType);
     }
 }

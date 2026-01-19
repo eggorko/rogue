@@ -14,7 +14,6 @@ public class MapVizualizer : MonoBehaviour {
     private int _yOffset;
 
     private void Awake() {
-        //EventBus.Subscribe<MapGeneratedEvent>(OnMapGenerated);
         EventBus<GridThingStateChangedEvent>.Subscribe(OnGridThingStateChanged);
     }
     
@@ -24,10 +23,6 @@ public class MapVizualizer : MonoBehaviour {
     
     private void OnGridThingStateChanged(GridThingStateChangedEvent evnt) {
         UpdateGridThingVisual(evnt.Instance);
-    }
-
-    private void OnMapGenerated(MapGeneratedEvent mapGeneratedEvent) {
-        VisualizeMap(mapGeneratedEvent.mapData);
     }
 
     public void VisualizeMap(MapData mapData) {

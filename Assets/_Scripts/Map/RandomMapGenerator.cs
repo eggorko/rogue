@@ -54,7 +54,6 @@ public class RandomMapGenerator : MapGenerator
             }
         }
         
-        //EventBus.Publish(new MapGeneratedEvent(mapData));
         return mapData;
     }
 
