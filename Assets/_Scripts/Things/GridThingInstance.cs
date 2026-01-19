@@ -79,7 +79,7 @@ public class GridThingInstance
             RemoveState(state);
     }
 
-    internal void InspectResponce()
+    internal void InspectResponse()
     {
         UnityEngine.Debug.Log($"Inspecting a {Def.DisplayName} it is {State}");
     }

@@ -93,4 +93,17 @@ public static class InteractionSystem
         KeyContext ctx = new KeyContext(unlocker, keyLevel, keyId);
         return instance.Def.TryUnlock(instance, ctx);
     }
+
+    /// <summary>
+    /// Gets a list of valid interaction options for a specific GridThing.
+    /// </summary>
+    public static List<InteractionOptionDefinition> GetValidInteractions(GridPosition position, Actor interactor)
+    {
+        GridThingInstance instance = MapQuery.GetGridThing(position);
+        if (instance == null || instance.Def == null)
+            return new List<InteractionOptionDefinition>();
+            
+        InteractionContext ctx = new InteractionContext(interactor, position);
+        return instance.Def.GetValidInteractions(instance, ctx);
+    }
 }
