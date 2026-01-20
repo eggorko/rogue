@@ -4,9 +4,10 @@ using UnityEngine;
 using UnityEngine.Tilemaps;
 public class MapVizualizer : MonoBehaviour {
    
-    public Tilemap Base;
-    public Tilemap Actor;
+    public Tilemap Terrain;
+    public Tilemap Environment;
     public Tilemap Things;
+    public Tilemap Actors;
     public TileVisualsDatabase tileVisualsDatabase;
 
     private MapData _currentMapData;
@@ -14,15 +15,9 @@ public class MapVizualizer : MonoBehaviour {
     private int _yOffset;
 
     private void Awake() {
-        EventBus<GridThingStateChangedEvent>.Subscribe(OnGridThingStateChanged);
     }
     
     private void OnDestroy() {
-        EventBus<GridThingStateChangedEvent>.Unsubscribe(OnGridThingStateChanged);
-    }
-    
-    private void OnGridThingStateChanged(GridThingStateChangedEvent evnt) {
-        UpdateGridThingVisual(evnt.Instance);
     }
 
     public void VisualizeMap(MapData mapData) {
@@ -31,27 +26,73 @@ public class MapVizualizer : MonoBehaviour {
         _yOffset = -mapData.Height / 2;
 
         VisualizeBaseMap(mapData);
+        VisualizeEnvironment(mapData);
         VisualizeActors(mapData);
-        VisualizeThings(mapData);
     }
 
     public void VisualizeBaseMap(MapData mapData) {
-        Base.ClearAllTiles();
+        Terrain.ClearAllTiles();
         Debug.Log("Visualizing base map of width " + mapData.Width + " and height " + mapData.Height);
         
         for (int x = 0; x < mapData.Width; x++) {
             for (int y = 0; y < mapData.Height; y++) {
-                TileDefinition tileDef = mapData.tiles[x, y].tileDefinition;
-                TileBase visual = tileVisualsDatabase != null 
-                    ? tileVisualsDatabase.GetTileVisual(tileDef) 
-                    : tileDef?.Visual;
-                Base.SetTile(new Vector3Int(x + _xOffset, y + _yOffset, 0), visual);
+                TileDefinition tileDef = mapData.terrain[x, y].tileDefinition;
+                TileBase visual = null;
+                
+                // Get tile with tint color applied (if database is available)
+                if (tileVisualsDatabase != null && tileDef != null) {
+                    visual = tileVisualsDatabase.GetTileVisualWithTint(tileDef);
+                }
+                
+                // Fallback to direct visual if no database or database method returned null
+                if (visual == null) {
+                    visual = tileDef?.Visual;
+                }
+                
+                Vector3Int position = new Vector3Int(x + _xOffset, y + _yOffset, 0);
+                if (visual != null) {
+                    Terrain.SetTile(position, visual);
+                }
+            }
+        }
+    }
+
+    public void VisualizeEnvironment(MapData mapData) {
+        Environment.ClearAllTiles();
+        
+        if (mapData.environment == null) {
+            return;
+        }
+        
+        for (int x = 0; x < mapData.Width; x++) {
+            for (int y = 0; y < mapData.Height; y++) {
+                TileData envTile = mapData.environment[x, y];
+                
+                if (envTile != null && envTile.tileDefinition != null) {
+                    TileDefinition tileDef = envTile.tileDefinition;
+                    TileBase visual = null;
+                    
+                    // Get tile with tint color applied (if database is available)
+                    if (tileVisualsDatabase != null && tileDef != null) {
+                        visual = tileVisualsDatabase.GetTileVisualWithTint(tileDef);
+                    }
+                    
+                    // Fallback to direct visual if no database or database method returned null
+                    if (visual == null) {
+                        visual = tileDef?.Visual;
+                    }
+                    
+                    Vector3Int position = new Vector3Int(x + _xOffset, y + _yOffset, 0);
+                    if (visual != null) {
+                        Environment.SetTile(position, visual);
+                    }
+                }
             }
         }
     }
 
     public void VisualizeActors(MapData mapData) {
-        Actor.ClearAllTiles();
+        Actors.ClearAllTiles();
         
         if (mapData.Actors != null) {
             foreach (var kvp in mapData.Actors) {
@@ -65,82 +106,13 @@ public class MapVizualizer : MonoBehaviour {
                     Vector3Int tilemapCell = GridPositionToTilemapCell(mapData, gridPos);
                     if (actor != null && actor.ActorDefinition != null && actor.ActorDefinition.Visual != null) {
                         Debug.Log("Visualizing actor at " + tilemapCell);
-                        Actor.SetTile(tilemapCell, actor.ActorDefinition.Visual);
+                        Actors.SetTile(tilemapCell, actor.ActorDefinition.Visual);
                     }
                 }
             }
         }
     }
 
-    public void VisualizeThings(MapData mapData) {
-        Things.ClearAllTiles();
-        
-        if (mapData.GridThings != null) {
-            foreach (var kvp in mapData.GridThings) {
-                GridPosition gridPos = kvp.Key;
-                GridThingInstance instance = kvp.Value;
-                
-                if (instance != null && instance.Def != null) {
-                    Vector3Int tilemapCell = GridPositionToTilemapCell(mapData, gridPos);
-                    TileBase visual = ResolveGridThingVisual(instance);
-                    if (visual != null) {
-                        Things.SetTile(tilemapCell, visual);
-                    }
-                }
-            }
-        }
-    }
-    
-    /// <summary>
-    /// Resolves the appropriate visual tile for a GridThing instance based on its state.
-    /// Uses priority and required/forbidden masks to determine the best match.
-    /// </summary>
-    private TileBase ResolveGridThingVisual(GridThingInstance instance)
-    {
-        if (instance == null || instance.Def == null)
-            return null;
-        
-        GridThingDefinition def = instance.Def;
-        GridThingState state = instance.State;
-        
-        // If no visual mappings, return fallback
-        if (def.VisualsByState == null || def.VisualsByState.Count == 0)
-        {
-            return def.FallbackTile;
-        }
-        
-        // Filter mappings that match the current state
-        var matchingMappings = def.VisualsByState
-            .Where(mapping => mapping != null && mapping.Matches(state))
-            .OrderByDescending(mapping => mapping.Priority)
-            .ToList();
-        
-        // Return the highest priority matching mapping, or fallback
-        if (matchingMappings.Count > 0)
-        {
-            TileBase tile = matchingMappings[0].Tile;
-            return tile ?? def.FallbackTile;
-        }
-        
-        return def.FallbackTile;
-    }
-    
-    /// <summary>
-    /// Updates the visual for a GridThing when its state changes.
-    /// </summary>
-    public void UpdateGridThingVisual(GridThingInstance instance, MapData mapData = null)
-    {
-        if (mapData == null) mapData = _currentMapData;
-        if (mapData == null || instance == null)
-        {
-            Debug.LogWarning("Cannot update GridThing visual: no map data or instance available");
-            return;
-        }
-        
-        Vector3Int tilemapCell = GridPositionToTilemapCell(mapData, instance.Pos);
-        TileBase visual = ResolveGridThingVisual(instance);
-        Things.SetTile(tilemapCell, visual);
-    }
 
     public void UpdateActorPosition(Actor actor, GridPosition oldPosition, GridPosition newPosition, MapData mapData) {
         if (mapData == null) mapData = _currentMapData;
@@ -151,12 +123,12 @@ public class MapVizualizer : MonoBehaviour {
 
         // Clear previous position
         Vector3Int oldTilemapCell = GridPositionToTilemapCell(mapData, oldPosition);
-        Actor.SetTile(oldTilemapCell, null);
+        Actors.SetTile(oldTilemapCell, null);
 
         // Set new position
         if (actor != null && actor.ActorDefinition != null && actor.ActorDefinition.Visual != null) {
             Vector3Int newTilemapCell = GridPositionToTilemapCell(mapData, newPosition);
-            Actor.SetTile(newTilemapCell, actor.ActorDefinition.Visual);
+            Actors.SetTile(newTilemapCell, actor.ActorDefinition.Visual);
    //         Debug.Log($"Actor {actor.ActorName} moved from {oldPosition} to {newPosition}");
         }
     }

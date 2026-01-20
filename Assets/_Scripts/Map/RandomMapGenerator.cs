@@ -8,7 +8,6 @@ using System.Linq;
 public class RandomMapGenerator : MapGenerator
 {
     [SerializeField] private TileDefinitionDatabase tileDatabase;
-    [SerializeField] private GridThingDatabase gridThingDatabase;
     [SerializeField] private List<TileChance> tileChances = new List<TileChance>();
     
     public override MapData GenerateMap(int width, int height, bool useRandomSeed, int? seed = null)
@@ -47,7 +46,7 @@ public class RandomMapGenerator : MapGenerator
                     selectedTileDef.Flags = TileFlags.None;
                 }
 
-                mapData.tiles[x, y] = new TileData
+                mapData.terrain[x, y] = new TileData
                 {
                     tileDefinition = selectedTileDef
                 };

@@ -1,10 +1,10 @@
 using NUnit.Framework;
 
 public enum TileType {
-    Void = 0,
-    Ground = 1 << 0,
-    Liquid = 1 << 1,
-    Unwalkable = 1 << 2,
+    Void,
+    Ground,
+    Liquid,
+    Unwalkable,
 }
 
 [System.Flags]
