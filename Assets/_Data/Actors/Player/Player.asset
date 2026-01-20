@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Player
   m_EditorClassIdentifier: Assembly-CSharp::ActorDefinition
   ActorName: Player
-  Visual: {fileID: 11400000, guid: c59d5bf0b7f724f8985609c57f31e626, type: 2}
+  Visual: {fileID: 11400000, guid: 502ab063cf53a4822b8bad6df36af266, type: 2}
   Controller: {fileID: 11400000, guid: 40bc3e44a84644f89bf40a01b610ca11, type: 2}
   JumpStrength: 2
-  SprintDistance: 1
+  SprintDistance: 2

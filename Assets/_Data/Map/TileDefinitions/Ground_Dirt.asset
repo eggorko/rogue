@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ab7c19cc4d1494e6a9cf36eac7b5982a, type: 3}
-  m_Name: DirtGround
+  m_Name: Ground_Dirt
   m_EditorClassIdentifier: Assembly-CSharp::TileDefinition
   Type: 1
   Flags: 0
