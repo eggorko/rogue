@@ -8,8 +8,4 @@ public class Player : Actor {
     public override void Move(GridPosition newPos) {
         base.Move(newPos);
     }
-
-        public NPC Clone() {
-        return new NPC(ActorDefinition);
-    }
 }

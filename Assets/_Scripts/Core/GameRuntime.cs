@@ -1,25 +1,12 @@
 using System;
 using System.Collections.Generic;
-using Unity.VisualScripting;
 using UnityEngine;
 
-public enum GameState
-{
-    Boot,
-    MainMenu,
-    RunSetup,
-    InRun,
-    Paused,
-    RunEnd
-}
 public class GameRuntime : MonoBehaviour
 {
     public static GameRuntime Instance;
-    private GameState _currentState;
-    public GameState CurrentState { get => _currentState; private set => _currentState = value; }
 
     [Header("Map")]    
-
     public bool useRandomSeed = true;
     public int mapWidth = 24;
     public int mapHeight = 24;
@@ -30,15 +17,8 @@ public class GameRuntime : MonoBehaviour
     public MapData CurrentMapData => _currentMapData;
     public MapVizualizer mapVizualizer;
 
-    [Header("Actors")]
-    public NPCDatabase npcDatabase;
-
-    public ActorDefinition playerDefinition;
-
-    [Header("GridThings")]
-    public GridThingDatabase gridThingDatabase;
-
     [Header("Player")]
+    public ActorDefinition playerDefinition;
     private Player _player;
 
     private void Awake()
@@ -56,7 +36,6 @@ public class GameRuntime : MonoBehaviour
 
     private void Initialize()
     {
-        SetState(GameState.Boot);
         EventBus<ActorMovedEvent>.Subscribe(OnActorMoved);
     }
 
@@ -68,45 +47,21 @@ public class GameRuntime : MonoBehaviour
     public void Start(){
         GenerateMap();
 
-        _player = CreateActorInstance(playerDefinition) as Player;
+        _player = new Player(playerDefinition);
+        _player.ActorName = playerDefinition.ActorName;
+        EventBus<ActorCameraBindEvent>.Publish(new ActorCameraBindEvent(_player));
     
         _currentMapData.AddActor(new GridPosition(-3, -3), _player);
-        _currentMapData.PlaceGridThing(gridThingDatabase.gridThings[0], new GridPosition(-2, -2));
         
         mapVizualizer.VisualizeActors(_currentMapData);
-        mapVizualizer.VisualizeThings(_currentMapData);
-    }
-
-    public Actor CreateActorInstance(ActorDefinition definition)
-    {
-        if (definition == null)
-        {
-            Debug.LogError("Cannot create actor instance: ActorDefinition is null");
-            return null;
-        }
-
-        Actor actor;
-        
-        // Determine if this is a player or NPC based on the definition
-        if (definition == playerDefinition)
-        {
-            actor = new Player(definition);
-        }
-        else
-        {
-            actor = new NPC(definition);
-        }
-
-        // Set the actor name from the definition
-        actor.ActorName = definition.ActorName;
-
-        return actor;
     }
 
     public void Update()
     {
+        if (_player != null)
+        {
             _player.ProcessMovement();
-            _player.ProcessInteraction();
+        }
     }
 
     public void GenerateMap()
@@ -134,11 +89,5 @@ public class GameRuntime : MonoBehaviour
             _currentMapSeed = _currentMapData.Seed;
             mapVizualizer.VisualizeMap(_currentMapData);
         }
-    }
-    
-    public void SetState(GameState newState)
-    {
-        CurrentState = newState;
-        EventBus<StateChangeEvent>.Publish(new StateChangeEvent(newState));
     }
 }

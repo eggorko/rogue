@@ -27,29 +27,58 @@ public static class MapQuery
             return null;
 
         Vector2Int index = MapUtils.GridPositionToIndex(_mapData.Width, _mapData.Height, position);
-        return _mapData.tiles[index.x, index.y];
+        return _mapData.terrain[index.x, index.y];
+    }
+
+    public static TileData GetEnvironmentTile(GridPosition position)
+    {
+        if (_mapData == null || !IsValidPosition(position))
+            return null;
+
+        Vector2Int index = MapUtils.GridPositionToIndex(_mapData.Width, _mapData.Height, position);
+        return _mapData.environment[index.x, index.y];
     }
 
     public static bool AllowsMovement(GridPosition position, Actor actor)
     {
-        TileData tile = GetTile(position);
-        if (tile == null || tile.tileDefinition == null)
-            return false;
+        TileData terrainTile = GetTile(position);
+        TileData environmentTile = GetEnvironmentTile(position);
 
-        if (GridThingBlocksMovement(position))
-            return false;
-
-        if (tile.tileDefinition.Type == TileType.Ground)
+        // Check terrain walkability
+        bool terrainWalkable = false;
+        if (terrainTile != null && terrainTile.tileDefinition != null)
         {
-            return true;
+            if (terrainTile.tileDefinition.Type == TileType.Ground)
+            {
+                terrainWalkable = true;
+            }
+            else if (actor.AllowedTileDefinitions != null && actor.AllowedTileDefinitions.Contains(terrainTile.tileDefinition))
+            {
+                terrainWalkable = true;
+            }
         }
 
-        if (actor.AllowedTileDefinitions != null && actor.AllowedTileDefinitions.Contains(tile.tileDefinition))
+        // Check environment walkability
+        bool environmentWalkable = false;
+        if (environmentTile == null || environmentTile.tileDefinition == null)
         {
-            return true;
+            // If no environment tile, it doesn't block movement
+            environmentWalkable = true;
+        }
+        else
+        {
+            if (environmentTile.tileDefinition.Type == TileType.Ground)
+            {
+                environmentWalkable = true;
+            }
+            else if (actor.AllowedTileDefinitions != null && actor.AllowedTileDefinitions.Contains(environmentTile.tileDefinition))
+            {
+                environmentWalkable = true;
+            }
         }
 
-        return false;
+        // Both terrain and environment must allow movement
+        return terrainWalkable && environmentWalkable;
     }
 
     public static GridPosition? FindClosestGroundTile(GridPosition startPosition)
@@ -59,8 +88,13 @@ public static class MapQuery
         if (_mapData == null)
             return null;
 
-        TileData startTile = GetTile(startPosition);
-        if (startTile != null && startTile.tileDefinition != null && startTile.tileDefinition.Type == TileType.Ground)
+        // Check if starting position is walkable (both terrain and environment)
+        TileData startTerrainTile = GetTile(startPosition);
+        TileData startEnvironmentTile = GetEnvironmentTile(startPosition);
+        if (startTerrainTile != null && startTerrainTile.tileDefinition != null && 
+            startTerrainTile.tileDefinition.Type == TileType.Ground &&
+            (startEnvironmentTile == null || startEnvironmentTile.tileDefinition == null || 
+             startEnvironmentTile.tileDefinition.Type == TileType.Ground))
         {
             return startPosition;
         }
@@ -76,9 +110,14 @@ public static class MapQuery
                     if (Mathf.Abs(dx) == radius || Mathf.Abs(dy) == radius)
                     {
                         GridPosition checkPosition = new GridPosition(startPosition.x + dx, startPosition.y + dy);
-                        TileData tile = GetTile(checkPosition);
+                        TileData terrainTile = GetTile(checkPosition);
+                        TileData environmentTile = GetEnvironmentTile(checkPosition);
                         
-                        if (tile != null && tile.tileDefinition != null && tile.tileDefinition.Type == TileType.Ground)
+                        // Check both terrain and environment are ground (or environment is null)
+                        if (terrainTile != null && terrainTile.tileDefinition != null && 
+                            terrainTile.tileDefinition.Type == TileType.Ground &&
+                            (environmentTile == null || environmentTile.tileDefinition == null || 
+                             environmentTile.tileDefinition.Type == TileType.Ground))
                         {
                             stopwatch.Stop();
         
@@ -96,58 +135,5 @@ public static class MapQuery
         return null;
     }
 
-    public static GridThingInstance GetGridThing(GridPosition position)
-    {
-        if (_mapData == null)
-            return null;
-        
-        return _mapData.GetGridThing(position);
-    }
-
-    public static GridThingInstance GetGridThingById(int instanceId)
-    {
-        if (_mapData == null)
-            return null;
-        
-        return _mapData.GetGridThingById(instanceId);
-    }
-
-    public static bool HasGridThing(GridPosition position)
-    {
-        return GetGridThing(position) != null;
-    }
-
-    public static T GetGridThingDefinition<T>(GridPosition position) where T : GridThingDefinition
-    {
-        GridThingInstance instance = GetGridThing(position);
-        if (instance == null || instance.Def == null)
-            return null;
-        
-        return instance.Def as T;
-    }
-    
-    public static bool GridThingBlocksMovement(GridPosition position)
-    {
-        GridThingInstance instance = GetGridThing(position);
-        if (instance == null || instance.Def == null)
-            return false;
-        return instance.Def.BlocksMovement(instance);
-    }
-    
-    public static bool GridThingBlocksLOS(GridPosition position)
-    {
-        GridThingInstance instance = GetGridThing(position);
-        if (instance == null || instance.Def == null)
-            return false;        
-        return instance.Def.BlocksLOS(instance);
-    }
-
-    public static bool GridThingBlocksJump(GridPosition position)
-    {
-        GridThingInstance instance = GetGridThing(position);
-        if (instance == null || instance.Def == null)
-            return false;  
-        return instance.Def.BlocksJump(instance);
-    }
 
 }
