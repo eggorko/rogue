@@ -4,9 +4,10 @@ using UnityEngine;
 using UnityEngine.Tilemaps;
 public class MapVizualizer : MonoBehaviour {
    
-    public Tilemap Base;
-    public Tilemap Actor;
+    public Tilemap Terrain;
+    public Tilemap Environment;
     public Tilemap Things;
+    public Tilemap Actors;
     public TileVisualsDatabase tileVisualsDatabase;
 
     private MapData _currentMapData;
@@ -25,26 +26,73 @@ public class MapVizualizer : MonoBehaviour {
         _yOffset = -mapData.Height / 2;
 
         VisualizeBaseMap(mapData);
+        VisualizeEnvironment(mapData);
         VisualizeActors(mapData);
     }
 
     public void VisualizeBaseMap(MapData mapData) {
-        Base.ClearAllTiles();
+        Terrain.ClearAllTiles();
         Debug.Log("Visualizing base map of width " + mapData.Width + " and height " + mapData.Height);
         
         for (int x = 0; x < mapData.Width; x++) {
             for (int y = 0; y < mapData.Height; y++) {
-                TileDefinition tileDef = mapData.tiles[x, y].tileDefinition;
-                TileBase visual = tileVisualsDatabase != null 
-                    ? tileVisualsDatabase.GetTileVisual(tileDef) 
-                    : tileDef?.Visual;
-                Base.SetTile(new Vector3Int(x + _xOffset, y + _yOffset, 0), visual);
+                TileDefinition tileDef = mapData.terrain[x, y].tileDefinition;
+                TileBase visual = null;
+                
+                // Get tile with tint color applied (if database is available)
+                if (tileVisualsDatabase != null && tileDef != null) {
+                    visual = tileVisualsDatabase.GetTileVisualWithTint(tileDef);
+                }
+                
+                // Fallback to direct visual if no database or database method returned null
+                if (visual == null) {
+                    visual = tileDef?.Visual;
+                }
+                
+                Vector3Int position = new Vector3Int(x + _xOffset, y + _yOffset, 0);
+                if (visual != null) {
+                    Terrain.SetTile(position, visual);
+                }
+            }
+        }
+    }
+
+    public void VisualizeEnvironment(MapData mapData) {
+        Environment.ClearAllTiles();
+        
+        if (mapData.environment == null) {
+            return;
+        }
+        
+        for (int x = 0; x < mapData.Width; x++) {
+            for (int y = 0; y < mapData.Height; y++) {
+                TileData envTile = mapData.environment[x, y];
+                
+                if (envTile != null && envTile.tileDefinition != null) {
+                    TileDefinition tileDef = envTile.tileDefinition;
+                    TileBase visual = null;
+                    
+                    // Get tile with tint color applied (if database is available)
+                    if (tileVisualsDatabase != null && tileDef != null) {
+                        visual = tileVisualsDatabase.GetTileVisualWithTint(tileDef);
+                    }
+                    
+                    // Fallback to direct visual if no database or database method returned null
+                    if (visual == null) {
+                        visual = tileDef?.Visual;
+                    }
+                    
+                    Vector3Int position = new Vector3Int(x + _xOffset, y + _yOffset, 0);
+                    if (visual != null) {
+                        Environment.SetTile(position, visual);
+                    }
+                }
             }
         }
     }
 
     public void VisualizeActors(MapData mapData) {
-        Actor.ClearAllTiles();
+        Actors.ClearAllTiles();
         
         if (mapData.Actors != null) {
             foreach (var kvp in mapData.Actors) {
@@ -58,7 +106,7 @@ public class MapVizualizer : MonoBehaviour {
                     Vector3Int tilemapCell = GridPositionToTilemapCell(mapData, gridPos);
                     if (actor != null && actor.ActorDefinition != null && actor.ActorDefinition.Visual != null) {
                         Debug.Log("Visualizing actor at " + tilemapCell);
-                        Actor.SetTile(tilemapCell, actor.ActorDefinition.Visual);
+                        Actors.SetTile(tilemapCell, actor.ActorDefinition.Visual);
                     }
                 }
             }
@@ -75,12 +123,12 @@ public class MapVizualizer : MonoBehaviour {
 
         // Clear previous position
         Vector3Int oldTilemapCell = GridPositionToTilemapCell(mapData, oldPosition);
-        Actor.SetTile(oldTilemapCell, null);
+        Actors.SetTile(oldTilemapCell, null);
 
         // Set new position
         if (actor != null && actor.ActorDefinition != null && actor.ActorDefinition.Visual != null) {
             Vector3Int newTilemapCell = GridPositionToTilemapCell(mapData, newPosition);
-            Actor.SetTile(newTilemapCell, actor.ActorDefinition.Visual);
+            Actors.SetTile(newTilemapCell, actor.ActorDefinition.Visual);
    //         Debug.Log($"Actor {actor.ActorName} moved from {oldPosition} to {newPosition}");
         }
     }

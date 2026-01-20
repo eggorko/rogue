@@ -5,14 +5,15 @@ using UnityEngine;
 [Serializable]
 public class MapData {
     
+    [Header("Main Data")]
     private int width;
     public int Width { get => width;  private set => width = value; }
     private int height;
     public int Height { get => height; private set => height = value; }
     private int seed;
     public int Seed { get => seed; private set => seed = value; }
-    public GridPosition origin;
-    public TileData[,] tiles;
+    public TileData[,] terrain;
+    public TileData[,] environment;
     private Dictionary<GridPosition, List<Actor>> _actors = new Dictionary<GridPosition, List<Actor>>();
 
     public Dictionary<GridPosition, List<Actor>> Actors { get => _actors; private set => _actors = value; }
@@ -21,8 +22,8 @@ public class MapData {
         this.width = width;
         this.height = height;
         this.seed = seed;
-        this.origin = new GridPosition(width / 2, height / 2);
-        this.tiles = new TileData[width, height];
+        this.terrain = new TileData[width, height];
+        this.environment = new TileData[width, height];
     }
 
     public void AddActor(GridPosition gridPosition, Actor actor) {

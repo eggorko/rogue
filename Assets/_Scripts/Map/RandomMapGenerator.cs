@@ -46,7 +46,7 @@ public class RandomMapGenerator : MapGenerator
                     selectedTileDef.Flags = TileFlags.None;
                 }
 
-                mapData.tiles[x, y] = new TileData
+                mapData.terrain[x, y] = new TileData
                 {
                     tileDefinition = selectedTileDef
                 };

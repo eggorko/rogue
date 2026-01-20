@@ -10,8 +10,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ab7c19cc4d1494e6a9cf36eac7b5982a, type: 3}
-  m_Name: Void
+  m_Name: Wall
   m_EditorClassIdentifier: Assembly-CSharp::TileDefinition
-  Type: 0
-  AllowedMovement: 0
-  Flags: 0
+  Type: 3
+  Flags: 2
+  Visual: {fileID: 0}

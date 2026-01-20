@@ -49,6 +49,7 @@ public class GameRuntime : MonoBehaviour
 
         _player = new Player(playerDefinition);
         _player.ActorName = playerDefinition.ActorName;
+        EventBus<ActorCameraBindEvent>.Publish(new ActorCameraBindEvent(_player));
     
         _currentMapData.AddActor(new GridPosition(-3, -3), _player);
         

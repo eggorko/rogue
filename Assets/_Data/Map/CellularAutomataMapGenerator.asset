@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a145283821c34e5ab11c834b788dd4c, type: 3}
+  m_Name: CellularAutomataMapGenerator
+  m_EditorClassIdentifier: Assembly-CSharp::CellularAutomataMapGenerator
+  wallTile: {fileID: 11400000, guid: 7412025d2ddb04f39999ecd1b1c031b2, type: 2}
+  floorTile: {fileID: 11400000, guid: 0019bb7cd5f664656b3dcfb1d5464602, type: 2}
+  fillPercentage: 0.3
+  smoothingIterations: 2
+  birthThreshold: 4
+  deathThreshold: 2
+  useDiagonalNeighbors: 1
+  minimumRegionSize: 16
+  ensureConnectivity: 1
