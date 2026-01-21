@@ -1,14 +1,12 @@
-using System;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class GameRuntime : MonoBehaviour
 {
     public static GameRuntime Instance;
 
-    [Header("Map")]    
+    [Header("Map")]
     public bool useRandomSeed;
-    public int mapWidth ;
+    public int mapWidth;
     public int mapHeight;
     public int seed = 0;
     public MapGenerator mapGenerator;
@@ -17,6 +15,7 @@ public class GameRuntime : MonoBehaviour
     public MapData CurrentMapData => _currentMapData;
     public MapVizualizer mapVizualizer;
     private MapGenerationSystem _mapGenerationSystem;
+    private GameStateMachine _stateMachine;
 
     [Header("Player")]
     public ActorDefinition playerDefinition;
@@ -33,6 +32,7 @@ public class GameRuntime : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
         EnsureMapGenerationSystem();
+        EnsureStateMachine();
     }
 
     private void OnEnable()
@@ -60,7 +60,25 @@ public class GameRuntime : MonoBehaviour
         _mapGenerationSystem.Configure(mapGenerator);
     }
 
-    public void Start(){
+    private void EnsureStateMachine()
+    {
+        if (_stateMachine == null)
+        {
+            _stateMachine = GetComponent<GameStateMachine>();
+        }
+
+        if (_stateMachine == null)
+        {
+            _stateMachine = gameObject.AddComponent<GameStateMachine>();
+        }
+    }
+
+    public void Start()
+    {
+        EventBus<GameStateChangeRequestedEvent>.Publish(
+            new GameStateChangeRequestedEvent(GameState.Loading, "Generating map")
+        );
+
         GenerateMap();
 
         if (_currentMapData == null)
@@ -72,7 +90,7 @@ public class GameRuntime : MonoBehaviour
         _player = new Player(playerDefinition);
         _player.ActorName = playerDefinition.ActorName;
         EventBus<ActorCameraBindEvent>.Publish(new ActorCameraBindEvent(_player));
-    
+
         _currentMapData.AddActor(new GridPosition(-3, -3), _player);
         EventBus<ActorSpawnedEvent>.Publish(new ActorSpawnedEvent(_player, _player.GridPosition, _currentMapData));
     }
@@ -118,5 +136,8 @@ public class GameRuntime : MonoBehaviour
 
         _currentMapSeed = _currentMapData.Seed;
         MapQuery.SetMapData(_currentMapData);
+        EventBus<GameStateChangeRequestedEvent>.Publish(
+            new GameStateChangeRequestedEvent(GameState.Playing, "Map ready")
+        );
     }
 }
