@@ -52,6 +52,14 @@ public class MapVizualizer : MonoBehaviour {
                 Vector3Int position = new Vector3Int(x + _xOffset, y + _yOffset, 0);
                 if (visual != null) {
                     Terrain.SetTile(position, visual);
+                    
+                    // Apply tint color via Tilemap.SetColor() for RuleTiles
+                    if (tileVisualsDatabase != null && tileDef != null && 
+                        tileVisualsDatabase.ShouldApplyTint(tileDef) &&
+                        tileVisualsDatabase.RequiresTilemapColorForTint(visual)) {
+                        Color tintColor = tileVisualsDatabase.GetTileColor(tileDef);
+                        Terrain.SetColor(position, tintColor);
+                    }
                 }
             }
         }
@@ -85,6 +93,14 @@ public class MapVizualizer : MonoBehaviour {
                     Vector3Int position = new Vector3Int(x + _xOffset, y + _yOffset, 0);
                     if (visual != null) {
                         Environment.SetTile(position, visual);
+                        
+                        // Apply tint color via Tilemap.SetColor() for RuleTiles
+                        if (tileVisualsDatabase != null && tileDef != null && 
+                            tileVisualsDatabase.ShouldApplyTint(tileDef) &&
+                            tileVisualsDatabase.RequiresTilemapColorForTint(visual)) {
+                            Color tintColor = tileVisualsDatabase.GetTileColor(tileDef);
+                            Environment.SetColor(position, tintColor);
+                        }
                     }
                 }
             }

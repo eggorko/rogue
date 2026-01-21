@@ -86,6 +86,13 @@ public class CellularAutomataMapGenerator : MapGenerator
             return null;
         }
 
+        // Validate settings
+        if (fillPercentage < 0f || fillPercentage > 1f)
+        {
+            Debug.LogWarning($"Invalid fillPercentage ({fillPercentage}). Clamping to valid range [0, 1].");
+            fillPercentage = Mathf.Clamp01(fillPercentage);
+        }
+
         // Use random seed if useRandomSeed is true, otherwise use the seed parameter (or default to 0 if null)
         int finalSeed = useRandomSeed 
             ? UnityEngine.Random.Range(0, int.MaxValue) 
@@ -103,6 +110,27 @@ public class CellularAutomataMapGenerator : MapGenerator
             map = SmoothMap(map, width, height);
         }
 
+        // Validate that we have both walls and floors
+        int wallCount = CountWalls(map, width, height);
+        int totalCells = width * height;
+        float wallRatio = (float)wallCount / totalCells;
+
+        // If map is all walls (more than 95% walls) or all floors (less than 5% walls), regenerate
+        if (wallRatio > 0.95f || wallRatio < 0.05f)
+        {
+            Debug.LogWarning($"Map generation resulted in extreme wall ratio ({wallRatio:P}). Regenerating with adjusted parameters.");
+            // Try to fix by adjusting fill percentage and re-generating initial map
+            float adjustedFill = Mathf.Clamp(fillPercentage + (wallRatio > 0.95f ? -0.15f : 0.15f), 0.3f, 0.7f);
+            map = GenerateInitialMap(width, height, random);
+            
+            // Reapply smoothing with fewer iterations
+            int adjustedIterations = Mathf.Max(1, smoothingIterations - 2);
+            for (int i = 0; i < adjustedIterations; i++)
+            {
+                map = SmoothMap(map, width, height);
+            }
+        }
+
         // Remove small regions if enabled
         if (minimumRegionSize > 0)
         {
@@ -113,6 +141,13 @@ public class CellularAutomataMapGenerator : MapGenerator
         if (ensureConnectivity)
         {
             map = EnsureConnectivity(map, width, height);
+        }
+
+        // Final validation - ensure we have floor regions
+        int finalFloorCount = CountFloors(map, width, height);
+        if (finalFloorCount < 10)
+        {
+            Debug.LogError("Map generation failed: Too few floor tiles generated. Check your settings (fillPercentage, thresholds).");
         }
 
         // Convert boolean map to MapData
@@ -174,6 +209,13 @@ public class CellularAutomataMapGenerator : MapGenerator
         {
             for (int y = 0; y < height; y++)
             {
+                // Preserve borders as walls always
+                if (x == 0 || x == width - 1 || y == 0 || y == height - 1)
+                {
+                    newMap[x, y] = true;
+                    continue;
+                }
+
                 int neighborWallCount = CountNeighborWalls(map, x, y, width, height);
 
                 // Apply cellular automata rules
@@ -191,6 +233,32 @@ public class CellularAutomataMapGenerator : MapGenerator
         }
 
         return newMap;
+    }
+
+    private int CountWalls(bool[,] map, int width, int height)
+    {
+        int count = 0;
+        for (int x = 0; x < width; x++)
+        {
+            for (int y = 0; y < height; y++)
+            {
+                if (map[x, y]) count++;
+            }
+        }
+        return count;
+    }
+
+    private int CountFloors(bool[,] map, int width, int height)
+    {
+        int count = 0;
+        for (int x = 0; x < width; x++)
+        {
+            for (int y = 0; y < height; y++)
+            {
+                if (!map[x, y]) count++;
+            }
+        }
+        return count;
     }
 
     private int CountNeighborWalls(bool[,] map, int x, int y, int width, int height)
@@ -258,6 +326,10 @@ public class CellularAutomataMapGenerator : MapGenerator
             }
         }
 
+        // Count initial regions
+        int initialWallCount = CountWalls(map, width, height);
+        int initialFloorCount = CountFloors(map, width, height);
+
         for (int x = 0; x < width; x++)
         {
             for (int y = 0; y < height; y++)
@@ -268,12 +340,24 @@ public class CellularAutomataMapGenerator : MapGenerator
                     int regionSize = FloodFillRegion(map, visited, x, y, width, height, regionType);
 
                     // If region is too small, remove it (convert to opposite type)
-                    if (regionSize < thresholdSize)
+                    // But protect borders - never remove border walls
+                    if (regionSize < thresholdSize && !(x == 0 || x == width - 1 || y == 0 || y == height - 1))
                     {
                         RemoveRegion(newMap, x, y, width, height, regionType);
                     }
                 }
             }
+        }
+
+        // Safety check: ensure we didn't remove too much
+        int finalWallCount = CountWalls(newMap, width, height);
+        int finalFloorCount = CountFloors(newMap, width, height);
+        
+        // If we removed too many floors or walls, restore original map
+        if (finalWallCount < 10 || finalFloorCount < 10)
+        {
+            Debug.LogWarning("RemoveSmallRegions would remove too many tiles. Skipping region removal to preserve map integrity.");
+            return map;
         }
 
         return newMap;
@@ -415,33 +499,70 @@ public class CellularAutomataMapGenerator : MapGenerator
 
     private void CreatePath(bool[,] map, Vector2Int pointA, Vector2Int pointB, int width, int height)
     {
+        // Use Manhattan path (L-shaped) to avoid diagonal wall connections
+        // Move horizontally first, then vertically (or vice versa based on which is longer)
+        int dx = Mathf.Abs(pointB.x - pointA.x);
+        int dy = Mathf.Abs(pointB.y - pointA.y);
+        
+        // Decide which direction to move first based on distance (move in longer direction first)
+        bool moveHorizontalFirst = dx >= dy;
+        
         int currentX = pointA.x;
         int currentY = pointA.y;
+        int targetX = pointB.x;
+        int targetY = pointB.y;
 
-        while (currentX != pointB.x || currentY != pointB.y)
+        if (moveHorizontalFirst)
         {
-            // Make current cell a floor
-            if (currentX >= 0 && currentX < width && currentY >= 0 && currentY < height)
+            // Move horizontally first, then vertically
+            while (currentX != targetX || currentY != targetY)
             {
-                map[currentX, currentY] = false;
+                // Make current cell a floor
+                if (currentX >= 0 && currentX < width && currentY >= 0 && currentY < height)
+                {
+                    map[currentX, currentY] = false;
+                }
+
+                // Move horizontally first
+                if (currentX < targetX)
+                    currentX++;
+                else if (currentX > targetX)
+                    currentX--;
+                // Only move vertically when horizontal movement is complete
+                else if (currentY < targetY)
+                    currentY++;
+                else if (currentY > targetY)
+                    currentY--;
             }
+        }
+        else
+        {
+            // Move vertically first, then horizontally
+            while (currentX != targetX || currentY != targetY)
+            {
+                // Make current cell a floor
+                if (currentX >= 0 && currentX < width && currentY >= 0 && currentY < height)
+                {
+                    map[currentX, currentY] = false;
+                }
 
-            // Move towards target
-            if (currentX < pointB.x)
-                currentX++;
-            else if (currentX > pointB.x)
-                currentX--;
-
-            if (currentY < pointB.y)
-                currentY++;
-            else if (currentY > pointB.y)
-                currentY--;
+                // Move vertically first
+                if (currentY < targetY)
+                    currentY++;
+                else if (currentY > targetY)
+                    currentY--;
+                // Only move horizontally when vertical movement is complete
+                else if (currentX < targetX)
+                    currentX++;
+                else if (currentX > targetX)
+                    currentX--;
+            }
         }
 
         // Make final cell a floor too
-        if (pointB.x >= 0 && pointB.x < width && pointB.y >= 0 && pointB.y < height)
+        if (targetX >= 0 && targetX < width && targetY >= 0 && targetY < height)
         {
-            map[pointB.x, pointB.y] = false;
+            map[targetX, targetY] = false;
         }
     }
 
@@ -482,16 +603,30 @@ public class CellularAutomataMapGenerator : MapGenerator
     {
         // Find a valid starting point on a floor tile
         Vector2Int startPos = FindRandomFloorTile(mapData, width, height, random, 5);
-        if (startPos.x == -1) return; // No valid starting point found
+        if (startPos.x == -1) 
+        {
+            Debug.LogWarning("Could not find valid starting position for river. Skipping river generation.");
+            return;
+        }
 
         int riverLength = random.Next(minRiverLength, maxRiverLength + 1);
         Vector2Int currentPos = startPos;
         Vector2Int direction = GetRandomDirection(random);
+        int stepsPlaced = 0;
+        int maxAttempts = riverLength * 3; // Prevent infinite loops
+        int attempts = 0;
 
-        for (int step = 0; step < riverLength; step++)
+        for (int step = 0; step < riverLength && attempts < maxAttempts; step++)
         {
-            // Place liquid at current position and neighbors for width
-            PlaceLiquidWithWidth(mapData, width, height, currentPos, direction, riverWidth, liquidTile);
+            attempts++;
+            
+            // Only place liquid if current position is valid floor
+            if (IsValidFloorPosition(mapData, width, height, currentPos) &&
+                mapData.environment[currentPos.x, currentPos.y] == null)
+            {
+                PlaceLiquidWithWidth(mapData, width, height, currentPos, direction, riverWidth, liquidTile);
+                stepsPlaced++;
+            }
 
             // Decide next direction (can continue straight, turn left, or turn right)
             float turnChance = (float)random.NextDouble();
@@ -510,19 +645,39 @@ public class CellularAutomataMapGenerator : MapGenerator
             }
             else
             {
-                // Try to find a new direction
-                direction = GetRandomDirection(random);
-                nextPos = currentPos + direction;
-                if (IsValidFloorPosition(mapData, width, height, nextPos))
+                // Try to find a valid adjacent floor tile
+                Vector2Int[] directions = new Vector2Int[]
                 {
-                    currentPos = nextPos;
+                    new Vector2Int(1, 0),
+                    new Vector2Int(-1, 0),
+                    new Vector2Int(0, 1),
+                    new Vector2Int(0, -1)
+                };
+                
+                bool foundNewDirection = false;
+                foreach (Vector2Int dir in directions)
+                {
+                    Vector2Int testPos = currentPos + dir;
+                    if (IsValidFloorPosition(mapData, width, height, testPos))
+                    {
+                        currentPos = testPos;
+                        direction = dir;
+                        foundNewDirection = true;
+                        break;
+                    }
                 }
-                else
+
+                if (!foundNewDirection)
                 {
                     // Can't continue, river ends
                     break;
                 }
             }
+        }
+
+        if (stepsPlaced < minRiverLength / 2)
+        {
+            Debug.LogWarning($"River generation placed only {stepsPlaced} steps (target was {riverLength}). Map may have insufficient floor space.");
         }
     }
 
@@ -530,21 +685,36 @@ public class CellularAutomataMapGenerator : MapGenerator
     {
         // Find a valid starting point on a floor tile
         Vector2Int centerPos = FindRandomFloorTile(mapData, width, height, random, 2);
-        if (centerPos.x == -1) return; // No valid starting point found
-
-        // Check if this position already has liquid
-        if (mapData.environment[centerPos.x, centerPos.y] != null)
+        if (centerPos.x == -1) 
+        {
+            Debug.LogWarning("Could not find valid starting position for pool. Skipping pool generation.");
             return;
+        }
+
+        // Validate that center position is a floor and doesn't already have liquid
+        if (!IsValidFloorPosition(mapData, width, height, centerPos))
+        {
+            return;
+        }
+        
+        if (mapData.environment[centerPos.x, centerPos.y] != null)
+        {
+            return;
+        }
 
         int poolSize = random.Next(minPoolSize, maxPoolSize + 1);
         HashSet<Vector2Int> poolTiles = new HashSet<Vector2Int>();
         Queue<Vector2Int> toProcess = new Queue<Vector2Int>();
         toProcess.Enqueue(centerPos);
         poolTiles.Add(centerPos);
+        
+        int maxIterations = poolSize * 10; // Prevent infinite loops
+        int iterations = 0;
 
         // Grow pool using flood fill with random chance
-        while (poolTiles.Count < poolSize && toProcess.Count > 0)
+        while (poolTiles.Count < poolSize && toProcess.Count > 0 && iterations < maxIterations)
         {
+            iterations++;
             Vector2Int current = toProcess.Dequeue();
 
             // Check neighbors
@@ -561,7 +731,8 @@ public class CellularAutomataMapGenerator : MapGenerator
                 if (poolTiles.Count >= poolSize)
                     break;
 
-                if (IsValidFloorPosition(mapData, width, height, neighbor) &&
+                if (neighbor.x >= 0 && neighbor.x < width && neighbor.y >= 0 && neighbor.y < height &&
+                    IsValidFloorPosition(mapData, width, height, neighbor) &&
                     !poolTiles.Contains(neighbor) &&
                     mapData.environment[neighbor.x, neighbor.y] == null)
                 {
@@ -575,13 +746,21 @@ public class CellularAutomataMapGenerator : MapGenerator
             }
         }
 
-        // Place liquid tiles
-        foreach (Vector2Int tile in poolTiles)
+        // Only place pool if we got a reasonable size (at least 1 tile)
+        if (poolTiles.Count > 0)
         {
-            mapData.environment[tile.x, tile.y] = new TileData
+            // Place liquid tiles
+            foreach (Vector2Int tile in poolTiles)
             {
-                tileDefinition = liquidTile
-            };
+                if (tile.x >= 0 && tile.x < width && tile.y >= 0 && tile.y < height &&
+                    IsValidFloorPosition(mapData, width, height, tile))
+                {
+                    mapData.environment[tile.x, tile.y] = new TileData
+                    {
+                        tileDefinition = liquidTile
+                    };
+                }
+            }
         }
     }
 
@@ -595,6 +774,7 @@ public class CellularAutomataMapGenerator : MapGenerator
             int offset = w - widthSize / 2;
             Vector2Int pos = center + perpendicular * offset;
 
+            // Validate position is within bounds and is a floor tile
             if (pos.x >= 0 && pos.x < width && pos.y >= 0 && pos.y < height &&
                 IsValidFloorPosition(mapData, width, height, pos) &&
                 mapData.environment[pos.x, pos.y] == null)

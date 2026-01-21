@@ -7,12 +7,12 @@ public class GameRuntime : MonoBehaviour
     public static GameRuntime Instance;
 
     [Header("Map")]    
-    public bool useRandomSeed = true;
-    public int mapWidth = 24;
-    public int mapHeight = 24;
+    public bool useRandomSeed;
+    public int mapWidth ;
+    public int mapHeight;
     public int seed = 0;
     public MapGenerator mapGenerator;
-    [SerializeField] private int _currentMapSeed;
+    public int _currentMapSeed;
     private MapData _currentMapData;
     public MapData CurrentMapData => _currentMapData;
     public MapVizualizer mapVizualizer;

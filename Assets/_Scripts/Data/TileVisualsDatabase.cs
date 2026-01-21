@@ -28,6 +28,12 @@ public class TileVisualsDatabase : ScriptableObject {
         
         Color tintColor = GetTileColor(tileDefinition);
         
+        // For RuleTile and RuleOverrideTile, we can't modify the color directly
+        // They need to use Tilemap.SetColor() instead, so return the original
+        if (originalTile is RuleTile || originalTile is RuleOverrideTile) {
+            return originalTile;
+        }
+        
         // Create a runtime copy of the tile with the tint color
         if (originalTile is Tile tile) {
             Tile tintedTile = ScriptableObject.CreateInstance<Tile>();
@@ -42,6 +48,13 @@ public class TileVisualsDatabase : ScriptableObject {
         
         // If not a Tile type, just return original (can't modify other TileBase types)
         return originalTile;
+    }
+    
+    /// <summary>
+    /// Checks if the tile type requires Tilemap.SetColor() to apply tint (e.g., RuleTile)
+    /// </summary>
+    public bool RequiresTilemapColorForTint(TileBase tile) {
+        return tile is RuleTile || tile is RuleOverrideTile;
     }
 
     public bool ShouldApplyTint(TileDefinition tileDefinition) {
