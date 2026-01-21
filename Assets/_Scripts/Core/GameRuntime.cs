@@ -16,6 +16,7 @@ public class GameRuntime : MonoBehaviour
     private MapData _currentMapData;
     public MapData CurrentMapData => _currentMapData;
     public MapVizualizer mapVizualizer;
+    private MapGenerationSystem _mapGenerationSystem;
 
     [Header("Player")]
     public ActorDefinition playerDefinition;
@@ -31,29 +32,49 @@ public class GameRuntime : MonoBehaviour
 
         Instance = this;
         DontDestroyOnLoad(gameObject);
-        Initialize();
+        EnsureMapGenerationSystem();
     }
 
-    private void Initialize()
+    private void OnEnable()
     {
-        EventBus<ActorMovedEvent>.Subscribe(OnActorMoved);
+        EventBus<MapGeneratedEvent>.Subscribe(OnMapGenerated);
     }
 
-    private void OnActorMoved(ActorMovedEvent evnt)
+    private void OnDisable()
     {
-        mapVizualizer.UpdateActorPosition(evnt.Actor, evnt.OldPosition, evnt.NewPosition, _currentMapData);
+        EventBus<MapGeneratedEvent>.Unsubscribe(OnMapGenerated);
+    }
+
+    private void EnsureMapGenerationSystem()
+    {
+        if (_mapGenerationSystem == null)
+        {
+            _mapGenerationSystem = GetComponent<MapGenerationSystem>();
+        }
+
+        if (_mapGenerationSystem == null)
+        {
+            _mapGenerationSystem = gameObject.AddComponent<MapGenerationSystem>();
+        }
+
+        _mapGenerationSystem.Configure(mapGenerator);
     }
 
     public void Start(){
         GenerateMap();
+
+        if (_currentMapData == null)
+        {
+            Debug.LogError("Cannot spawn player: map data is not ready.");
+            return;
+        }
 
         _player = new Player(playerDefinition);
         _player.ActorName = playerDefinition.ActorName;
         EventBus<ActorCameraBindEvent>.Publish(new ActorCameraBindEvent(_player));
     
         _currentMapData.AddActor(new GridPosition(-3, -3), _player);
-        
-        mapVizualizer.VisualizeActors(_currentMapData);
+        EventBus<ActorSpawnedEvent>.Publish(new ActorSpawnedEvent(_player, _player.GridPosition, _currentMapData));
     }
 
     public void Update()
@@ -66,6 +87,8 @@ public class GameRuntime : MonoBehaviour
 
     public void GenerateMap()
     {
+        EnsureMapGenerationSystem();
+
         if (mapGenerator == null)
         {
             Debug.LogError("MapGenerator is not assigned!");
@@ -78,16 +101,22 @@ public class GameRuntime : MonoBehaviour
             return;
         }
 
-        if(useRandomSeed) {
-            _currentMapData = mapGenerator.GenerateMap(mapWidth, mapHeight, true, null);
-        } else{
-            _currentMapData = mapGenerator.GenerateMap(mapWidth, mapHeight, false, seed);
-        }
-        MapQuery.SetMapData(_currentMapData);
-        if (_currentMapData != null)
+        int? requestedSeed = useRandomSeed ? null : seed;
+        EventBus<MapGenerationRequestedEvent>.Publish(
+            new MapGenerationRequestedEvent(mapWidth, mapHeight, useRandomSeed, requestedSeed)
+        );
+    }
+
+    private void OnMapGenerated(MapGeneratedEvent evnt)
+    {
+        _currentMapData = evnt.MapData;
+        if (_currentMapData == null)
         {
-            _currentMapSeed = _currentMapData.Seed;
-            mapVizualizer.VisualizeMap(_currentMapData);
+            Debug.LogError("Generated map data is null.");
+            return;
         }
+
+        _currentMapSeed = _currentMapData.Seed;
+        MapQuery.SetMapData(_currentMapData);
     }
 }
