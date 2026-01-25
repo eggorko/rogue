@@ -1,0 +1,53 @@
+using UnityEngine;
+using UnityEngine.Tilemaps;
+
+namespace Rogue.WorldGen
+{
+    public sealed class WorldMapTilemapRenderer : MonoBehaviour
+    {
+        [Header("References")]
+        public Tilemap tilemap;
+        public TerrainPalette palette;
+
+        [Header("Placement")]
+        public Vector3Int origin = Vector3Int.zero; // where (0,0) should be drawn in tilemap
+
+        [Header("Optional performance")]
+        public bool clearBeforeRender = true;
+
+        public void Render(WorldMap map)
+        {
+            if (map == null) { Debug.LogError("Render: map is null"); return; }
+            if (tilemap == null) { Debug.LogError("Render: tilemap is null"); return; }
+            if (palette == null) { Debug.LogError("Render: palette is null"); return; }
+
+            palette.BuildLookup();
+
+            if (clearBeforeRender)
+                tilemap.ClearAllTiles();
+
+            int w = map.width;
+            int h = map.height;
+
+            // You can speed this up later with SetTilesBlock, but SetTile is fine for MVP sizes.
+            for (int y = 0; y < h; y++)
+            {
+                int row = y * w;
+                for (int x = 0; x < w; x++)
+                {
+                    int i = row + x;
+                    int terrainId = map.tiles[i].terrainId;
+
+                    var def = palette.Get(terrainId);
+                    if (def == null || def.tile == null)
+                        continue; // or place a debug "missing" tile
+
+                    var cell = new Vector3Int(origin.x + x, origin.y + y, origin.z);
+                    tilemap.SetTile(cell, def.tile);
+                }
+            }
+
+            tilemap.RefreshAllTiles();
+        }
+    }
+}
