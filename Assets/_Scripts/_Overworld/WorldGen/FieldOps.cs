@@ -51,9 +51,9 @@ namespace Rogue.WorldGen
                 for (int x = 0; x < w; x++)
                 {
                     float dx = (x - cx);
-                    float d = Mathf.Sqrt(dx * dx + dy * dy) * invMax; // 0 center -> 1 corners
-                    float fall = Mathf.Pow(Mathf.Clamp01(d), power);   // shape
-                    float mult = Mathf.Lerp(1f, 0f, fall * strength);  // reduce edges
+                    float d = Mathf.Sqrt(dx * dx + dy * dy) * invMax;
+                    float fall = Mathf.Pow(Mathf.Clamp01(d), power);
+                    float mult = Mathf.Lerp(1f, 0f, fall * strength);
                     height[row + x] = Mathf.Clamp01(height[row + x] * mult);
                 }
             }
@@ -101,12 +101,12 @@ namespace Rogue.WorldGen
 
         public static void FillLatitudeGradient(float[] temp, int w, int h, float pole, float equator)
         {
-            // latitude: 0 at top, 1 at bottom; equator around 0.5
             for (int y = 0; y < h; y++)
             {
                 float lat = (float)y / (h - 1);
                 float distToEquator = Mathf.Abs(lat - 0.5f) * 2f; // 0 equator, 1 poles
                 float t = Mathf.Lerp(equator, pole, distToEquator);
+
                 int row = y * w;
                 for (int x = 0; x < w; x++)
                     temp[row + x] = t;
@@ -117,75 +117,52 @@ namespace Rogue.WorldGen
         {
             if (coolingStrength <= 0f) return;
 
+            float denom = Mathf.Max(0.0001f, (1f - seaLevel));
             for (int i = 0; i < temp.Length; i++)
             {
-                float h = height[i];
-                // only cool above sea level; below sea keep as-is
-                float above = Mathf.Clamp01((h - seaLevel) / Mathf.Max(0.0001f, (1f - seaLevel)));
+                float above = Mathf.Clamp01((height[i] - seaLevel) / denom);
                 temp[i] = temp[i] - (above * coolingStrength);
             }
         }
 
         /// <summary>
-        /// Increases moisture based on proximity to water (height <= seaLevel).
-        /// MVP implementation: multi-source BFS distance field with a max radius.
+        /// Computes 4-neighborhood distance-to-water for every cell.
+        /// waterMask[i] == true means seed distance 0.
+        /// Unreachable cells get int.MaxValue (should not occur if any water exists).
         /// </summary>
-        public static void ApplyWaterProximityMoisture(
-            float[] moisture,
-            float[] height,
-            int w, int h,
-            float seaLevel,
-            float influence,
-            int radius)
+        public static int[] ComputeDistanceToWater(bool[] waterMask, int w, int h, int maxDistance)
         {
-            if (influence <= 0f || radius <= 0) return;
-
             int n = w * h;
             var dist = new int[n];
             for (int i = 0; i < n; i++) dist[i] = int.MaxValue;
 
             var q = new Queue<int>(capacity: Mathf.Min(n, 4096));
 
-            // seed with water tiles
             for (int i = 0; i < n; i++)
             {
-                if (height[i] <= seaLevel)
-                {
-                    dist[i] = 0;
-                    q.Enqueue(i);
-                }
+                if (!waterMask[i]) continue;
+                dist[i] = 0;
+                q.Enqueue(i);
             }
 
-            // BFS 4-neighborhood
             while (q.Count > 0)
             {
                 int idx = q.Dequeue();
                 int d = dist[idx];
-                if (d >= radius) continue;
+                if (d >= maxDistance) continue;
 
                 int x = idx % w;
                 int y = idx / w;
 
-                TryVisit(x - 1, y, idx, d + 1);
-                TryVisit(x + 1, y, idx, d + 1);
-                TryVisit(x, y - 1, idx, d + 1);
-                TryVisit(x, y + 1, idx, d + 1);
+                TryVisit(x - 1, y, d + 1);
+                TryVisit(x + 1, y, d + 1);
+                TryVisit(x, y - 1, d + 1);
+                TryVisit(x, y + 1, d + 1);
             }
 
-            // apply influence: closer to water => add more moisture
-            for (int i = 0; i < n; i++)
-            {
-                int d = dist[i];
-                if (d == int.MaxValue || d > radius) continue;
+            return dist;
 
-                float t = 1f - (d / (float)radius); // 1 at water, 0 at radius
-                // smooth for nicer gradients
-                t = t * t * (3f - 2f * t);
-
-                moisture[i] = Mathf.Clamp01(moisture[i] + t * influence);
-            }
-
-            void TryVisit(int nx, int ny, int fromIdx, int nd)
+            void TryVisit(int nx, int ny, int nd)
             {
                 if ((uint)nx >= (uint)w || (uint)ny >= (uint)h) return;
 
@@ -195,6 +172,26 @@ namespace Rogue.WorldGen
                     dist[ni] = nd;
                     q.Enqueue(ni);
                 }
+            }
+        }
+
+        public static void ApplyWaterProximityMoisture(
+            float[] moisture,
+            int[] distToWater,
+            int radius,
+            float influence)
+        {
+            if (influence <= 0f || radius <= 0) return;
+
+            int n = moisture.Length;
+            for (int i = 0; i < n; i++)
+            {
+                int d = distToWater[i];
+                if (d == int.MaxValue || d > radius) continue;
+
+                float t = 1f - (d / (float)radius); // 1 near water -> 0 far
+                t = t * t * (3f - 2f * t);          // smoothstep
+                moisture[i] = Mathf.Clamp01(moisture[i] + t * influence);
             }
         }
     }

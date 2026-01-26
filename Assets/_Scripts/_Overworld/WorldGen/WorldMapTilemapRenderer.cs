@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.Tilemaps;
+using Rogue.WorldGen.DebugView;
 
 namespace Rogue.WorldGen
 {
@@ -14,6 +15,13 @@ namespace Rogue.WorldGen
 
         [Header("Optional performance")]
         public bool clearBeforeRender = true;
+
+        private WorldFieldDebugOverlays _debugOverlays;
+
+        private void Awake()
+        {
+            _debugOverlays = GetComponent<WorldFieldDebugOverlays>();
+        }
 
         public void Render(WorldMap map)
         {
@@ -46,6 +54,8 @@ namespace Rogue.WorldGen
                     tilemap.SetTile(cell, def.tile);
                 }
             }
+
+            _debugOverlays.RenderAll(map);
 
             tilemap.RefreshAllTiles();
         }

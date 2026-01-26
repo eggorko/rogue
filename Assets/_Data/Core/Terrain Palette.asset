@@ -13,6 +13,9 @@ MonoBehaviour:
   m_Name: Terrain Palette
   m_EditorClassIdentifier: Assembly-CSharp::Rogue.WorldGen.TerrainPalette
   terrains:
-  - {fileID: 11400000, guid: 810808b3828da41d98810f6bc5fa7fed, type: 2}
   - {fileID: 11400000, guid: 570fdded088a7431ca8ab70641f2517e, type: 2}
+  - {fileID: 11400000, guid: 810808b3828da41d98810f6bc5fa7fed, type: 2}
   - {fileID: 11400000, guid: ead640b91706045a990a731dfcbb4067, type: 2}
+  - {fileID: 11400000, guid: 259503e704a614a349e8c7d5081dc36a, type: 2}
+  - {fileID: 11400000, guid: 5230f95007e214b38a498889e6ba8450, type: 2}
+  - {fileID: 11400000, guid: 23528c58498ee4b4cb68bc3e693264b1, type: 2}

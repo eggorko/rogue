@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7436d679b521b429597d2ec01d3740ce, type: 3}
+  m_Name: New Terrain Rule Set SO
+  m_EditorClassIdentifier: Assembly-CSharp::Rogue.WorldGen.TerrainRuleSetSO
+  rules:
+  - {fileID: 11400000, guid: 44c29e1e66cc345dcb3f72fe3f54db6c, type: 2}
+  - {fileID: 11400000, guid: c734c2eb9e5d74a06b1c60e15d6db620, type: 2}
+  - {fileID: 11400000, guid: 9c89d258770814fff9d58acd744dcc7f, type: 2}
+  - {fileID: 11400000, guid: 0dceb1152fa6c48169bdcf7a3c1e41a7, type: 2}
+  bakeCurves: 1
+  lutResolution: 256

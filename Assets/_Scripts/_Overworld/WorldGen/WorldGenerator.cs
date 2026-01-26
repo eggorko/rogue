@@ -12,13 +12,41 @@ namespace Rogue.WorldGen
             var map = new WorldMap(w, h, cfg.keepFieldsOnWorldMap);
             var fields = map.fields ?? new WorldFields(w, h);
 
-            // Seed split (deterministic, pass-safe)
-            int seedHeight = HashUtil.Hash(cfg.seed, "height");
-            int seedTemp = HashUtil.Hash(cfg.seed, "temp");
-            int seedMoist = HashUtil.Hash(cfg.seed, "moist");
-            int seedClassify = HashUtil.Hash(cfg.seed, "classify");
+            int actualSeed = cfg.useRandomSeed ? Random.Range(int.MinValue, int.MaxValue) : cfg.seed;
 
-            // 1) Height
+            int seedHeight = HashUtil.Hash(actualSeed, "height");
+            int seedTemp = HashUtil.Hash(actualSeed, "temp");
+            int seedMoist = HashUtil.Hash(actualSeed, "moist");
+            int seedClassify = HashUtil.Hash(actualSeed, "classify");
+
+            // =========================
+            // Stage 1: Landmass (Height)
+            // =========================
+            GenerateLandmass(cfg, fields, map.tiles, w, h, seedHeight, out bool[] waterMask, out int[] distToWater);
+
+            // ===================================
+            // Stage 2: Climate + Land Assignment
+            // ===================================
+            GenerateClimate(cfg, fields, w, h, seedTemp, seedMoist, distToWater);
+
+            AssignLandTerrains(cfg, fields, map.tiles, w, h, seedClassify);
+
+            if (!cfg.keepFieldsOnWorldMap)
+                map.fields = null;
+
+            return map;
+        }
+
+        private static void GenerateLandmass(
+            WorldGenConfig cfg,
+            WorldFields fields,
+            WorldTile[] tiles,
+            int w, int h,
+            int seedHeight,
+            out bool[] waterMask,
+            out int[] distToWater)
+        {
+            // Height noise
             NoiseUtil.FillFBm01(fields.heightField, w, h, seedHeight, cfg.heightNoise);
             FieldOps.Normalize01(fields.heightField);
             FieldOps.ApplyContinentFalloff(fields.heightField, w, h, cfg.continentFalloffStrength, cfg.continentFalloffPower);
@@ -26,44 +54,115 @@ namespace Rogue.WorldGen
             if (cfg.heightSmoothIterations > 0)
                 FieldOps.Smooth(fields.heightField, w, h, cfg.heightSmoothIterations);
 
-            // 2) Temperature
-            // start with latitude gradient
+            // Water mask + initial structural terrainId assignment (water or ground only)
+            int n = w * h;
+            waterMask = new bool[n];
+
+            for (int i = 0; i < n; i++)
+            {
+                float height = fields.heightField[i];
+                bool isWater = height <= cfg.seaLevel;
+                waterMask[i] = isWater;
+
+                tiles[i] = new WorldTile
+                {
+                    terrainId = isWater ? cfg.waterTerrainId : cfg.groundTerrainId,
+                    flags = (byte)(isWater ? TileFlags.Water : TileFlags.None),
+                    variant = 0
+                };
+            }
+
+            distToWater = FieldOps.ComputeDistanceToWater(waterMask, w, h, cfg.waterInfluenceRadius);
+        }
+
+        private static void GenerateClimate(
+            WorldGenConfig cfg,
+            WorldFields fields,
+            int w, int h,
+            int seedTemp,
+            int seedMoist,
+            int[] distToWater)
+        {
+            // Temperature: latitude gradient + noise + altitude cooling
             FieldOps.FillLatitudeGradient(fields.temperatureField, w, h, cfg.poleTemp, cfg.equatorTemp);
-            // add temp noise (small)
-            NoiseUtil.AddFBmSigned(fields.temperatureField, w, h, seedTemp, cfg.temperatureNoise, amplitude: 0.15f);
-            // altitude cooling (land only, but safe to apply everywhere)
+
+            NoiseUtil.AddFBmSigned(
+                fields.temperatureField,
+                w, h,
+                seedTemp,
+                cfg.temperatureNoise,
+                amplitude: cfg.temperatureNoiseAmplitude
+            );
+
             FieldOps.ApplyAltitudeCooling(fields.temperatureField, fields.heightField, cfg.altitudeCooling, cfg.seaLevel);
             FieldOps.Clamp01(fields.temperatureField);
 
-            // 3) Moisture
+            // Moisture: noise + proximity-to-water
             NoiseUtil.FillFBm01(fields.moistureField, w, h, seedMoist, cfg.moistureNoise);
             FieldOps.Clamp01(fields.moistureField);
 
-            // water proximity increases moisture
-            FieldOps.ApplyWaterProximityMoisture(
-                fields.moistureField, fields.heightField, w, h,
-                cfg.seaLevel, cfg.waterInfluence, cfg.waterInfluenceRadius
-            );
+            FieldOps.ApplyWaterProximityMoisture(fields.moistureField, distToWater, cfg.waterInfluenceRadius, cfg.waterInfluence);
             FieldOps.Clamp01(fields.moistureField);
+        }
 
-            // 4) Terrain classification (curves)
-            var ruleSet = cfg.terrainRuleSet;
-            if (ruleSet == null)
+        private static void AssignLandTerrains(
+            WorldGenConfig cfg,
+            WorldFields fields,
+            WorldTile[] tiles,
+            int w, int h,
+            int seedClassify)
+        {
+            if (cfg.landRuleSet == null)
             {
-                Debug.LogError("WorldGenConfig: terrainRuleSet is null.");
-                return map;
+                Debug.LogError("WorldGenConfig: landRuleSet is null.");
+                return;
             }
 
-            ruleSet.BakeIfNeeded();
-            var rules = ruleSet.GetRuntime();
+            cfg.landRuleSet.Bake();
+            var landRules = cfg.landRuleSet.GetRuntime();
 
-            TerrainClassifier.Classify(map.tiles, fields, w, h, rules, cfg.seaLevel, seedClassify);
+            // Only overwrite ground; never water.
+            int n = w * h;
+            for (int i = 0; i < n; i++)
+            {
+                if (tiles[i].terrainId != cfg.groundTerrainId)
+                    continue; // keep water (and any other structural ids)
 
-            // If map.fields wasn't assigned (keepFieldsOnWorldMap = false), we can drop fields now.
-            if (!cfg.keepFieldsOnWorldMap)
-                map.fields = null;
+                float height = Mathf.Clamp01(fields.heightField[i]);
+                if (height <= cfg.seaLevel)
+                    continue;
 
-            return map;
+                float temp = Mathf.Clamp01(fields.temperatureField[i]);
+                float moist = Mathf.Clamp01(fields.moistureField[i]);
+
+                int bestId = cfg.groundTerrainId;
+                TileFlags bestFlags = TileFlags.None;
+                float bestScore = float.NegativeInfinity;
+
+                for (int r = 0; r < landRules.Length; r++)
+                {
+                    if (!landRules[r].IsEligible(height, moist, temp))
+                        continue;
+
+                    float s = landRules[r].Score(height, moist, temp);
+                    if (s > bestScore)
+                    {
+                        bestScore = s;
+                        bestId = landRules[r].terrainId;
+                        bestFlags = landRules[r].flags;
+                    }
+                }
+
+                if (bestScore == float.NegativeInfinity)
+                    continue;
+
+                tiles[i] = new WorldTile
+                {
+                    terrainId = bestId,
+                    flags = (byte)bestFlags,
+                    variant = (byte)(HashUtil.Hash(seedClassify, i) & 0x03),
+                };
+            }
         }
     }
 }

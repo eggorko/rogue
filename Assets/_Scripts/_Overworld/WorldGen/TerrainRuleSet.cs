@@ -16,9 +16,9 @@ namespace Rogue.WorldGen
         public int lutResolution = 256;
 
         private bool _baked;
-        private TerrainRuleRuntime[] _runtime;
+        private TerrainRuleRuntimeLegacy[] _runtime;
 
-        public TerrainRuleRuntime[] GetRuntime()
+        public TerrainRuleRuntimeLegacy[] GetRuntime()
         {
             if (_runtime == null || !_baked)
                 BakeIfNeeded();
@@ -29,9 +29,9 @@ namespace Rogue.WorldGen
         {
             if (rules == null) rules = new List<TerrainRule>();
 
-            _runtime = new TerrainRuleRuntime[rules.Count];
+            _runtime = new TerrainRuleRuntimeLegacy[rules.Count];
             for (int i = 0; i < rules.Count; i++)
-                _runtime[i] = new TerrainRuleRuntime(rules[i], bakeCurves, lutResolution);
+                _runtime[i] = new TerrainRuleRuntimeLegacy(rules[i], bakeCurves, lutResolution);
 
             _baked = true;
         }
@@ -58,7 +58,7 @@ namespace Rogue.WorldGen
         [Range(0, 1)] public float maxHeight = 1f;
     }
 
-    public readonly struct TerrainRuleRuntime
+    public readonly struct TerrainRuleRuntimeLegacy
     {
         public readonly int terrainId;
         public readonly float baseWeight;
@@ -77,7 +77,7 @@ namespace Rogue.WorldGen
 
         private readonly int _lutMax;
 
-        public TerrainRuleRuntime(TerrainRule src, bool useLut, int lutRes)
+        public TerrainRuleRuntimeLegacy(TerrainRule src, bool useLut, int lutRes)
         {
             terrainId = src.terrainId;
             baseWeight = src.baseWeight;

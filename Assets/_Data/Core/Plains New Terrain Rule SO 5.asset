@@ -1,0 +1,170 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ba114e0b5db04446aed4d6f9120686e, type: 3}
+  m_Name: Plains New Terrain Rule SO 5
+  m_EditorClassIdentifier: Assembly-CSharp::Rogue.WorldGen.TerrainRuleSO
+  terrainId: 5
+  heightGate: 1
+  minHeight: 0.2001
+  maxHeight: 1
+  moistureGate: 1
+  minMoisture: 0.1
+  maxMoisture: 0.8
+  temperatureGate: 1
+  minTemperature: 0.1
+  maxTemperature: 0.8
+  baseWeight: 2
+  heightWeight:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 34
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 34
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  moistureWeight:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.2
+      value: 0.4
+      inSlope: 3.7488782
+      outSlope: 3.7488782
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.08441796
+    - serializedVersion: 3
+      time: 0.35
+      value: 1
+      inSlope: 0.10839684
+      outSlope: 0.10839684
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.08677017
+    - serializedVersion: 3
+      time: 0.6
+      value: 1
+      inSlope: 0.06956134
+      outSlope: 0.06956134
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.094669804
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 0.8003662
+      value: 0.4
+      inSlope: -2.4375663
+      outSlope: -2.4375663
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.15862745
+      outWeight: 0.05853643
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  temperatureWeight:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.2
+      value: 0.2
+      inSlope: 2.6325936
+      outSlope: 2.6325936
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.11489571
+    - serializedVersion: 3
+      time: 0.35
+      value: 1
+      inSlope: -0.046103716
+      outSlope: -0.046103716
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.13225733
+    - serializedVersion: 3
+      time: 0.6
+      value: 1
+      inSlope: -0.060980815
+      outSlope: -0.060980815
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.16666535
+    - serializedVersion: 3
+      time: 0.85
+      value: 0.3
+      inSlope: -2.4798095
+      outSlope: -2.4798095
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.07795574
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  flags: 1
