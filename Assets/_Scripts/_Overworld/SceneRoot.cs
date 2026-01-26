@@ -7,6 +7,11 @@ public class SceneRoot : MonoBehaviour
         
         public WorldMapTilemapRenderer tilemapRenderer;
 
+        [Header("Runtime Data")]
+        [SerializeField] private WorldMap _currentWorldMap;
+        
+        public WorldMap CurrentWorldMap => _currentWorldMap;
+
         [ContextMenu("Generate")]
         public void Generate()
         {
@@ -19,6 +24,7 @@ public class SceneRoot : MonoBehaviour
             WorldGenerator gen = new WorldGenerator();
             WorldMap map = gen.Generate(config);
 
+            _currentWorldMap = map;
             tilemapRenderer.Render(map);
 
             Debug.Log($"Generated world: {map.width}x{map.height}, tiles={map.tiles.Length}");

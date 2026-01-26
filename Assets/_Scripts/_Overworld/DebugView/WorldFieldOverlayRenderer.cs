@@ -44,6 +44,10 @@ namespace Rogue.WorldGen.DebugView
             if (clearBeforeRender)
                 tilemap.ClearAllTiles();
 
+            // Calculate offsets to center the map at (0,0,0) same as WorldMap
+            int offsetX = -w / 2;
+            int offsetY = -h / 2;
+
             // Optional: tighten bounds so Unity does less internal work.
             tilemap.origin = origin;
             tilemap.size = new Vector3Int(w, h, 1);
@@ -62,7 +66,7 @@ namespace Rogue.WorldGen.DebugView
 
                     var tile = RuntimeDebugColorTile.Create(_sprite, c);
 
-                    var cell = new Vector3Int(origin.x + x, origin.y + y, origin.z);
+                    var cell = new Vector3Int(x + offsetX, y + offsetY, origin.z);
                     tilemap.SetTile(cell, tile);
                 }
             }

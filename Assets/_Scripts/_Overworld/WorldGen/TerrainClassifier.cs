@@ -58,6 +58,7 @@ namespace Rogue.WorldGen
                     terrainId = bestId,
                     flags = (byte)bestFlags,
                     variant = (byte)(HashUtil.Hash(seed, i) & 0x03),
+                    coordinates = tiles[i].coordinates // Preserve coordinates
                 };
             }
         }

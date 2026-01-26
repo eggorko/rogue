@@ -12,6 +12,10 @@ namespace Rogue.WorldGen
             var map = new WorldMap(w, h, cfg.keepFieldsOnWorldMap);
             var fields = map.fields ?? new WorldFields(w, h);
 
+            // Calculate offsets to center the map at (0,0,0) for Unity Tilemap
+            int offsetX = -w / 2;
+            int offsetY = -h / 2;
+
             int actualSeed = cfg.useRandomSeed ? Random.Range(int.MinValue, int.MaxValue) : cfg.seed;
 
             int seedHeight = HashUtil.Hash(actualSeed, "height");
@@ -22,14 +26,14 @@ namespace Rogue.WorldGen
             // =========================
             // Stage 1: Landmass (Height)
             // =========================
-            GenerateLandmass(cfg, fields, map.tiles, w, h, seedHeight, out bool[] waterMask, out int[] distToWater);
+            GenerateLandmass(cfg, fields, map.tiles, w, h, offsetX, offsetY, seedHeight, out bool[] waterMask, out int[] distToWater);
 
             // ===================================
             // Stage 2: Climate + Land Assignment
             // ===================================
             GenerateClimate(cfg, fields, w, h, seedTemp, seedMoist, distToWater);
 
-            AssignLandTerrains(cfg, fields, map.tiles, w, h, seedClassify);
+            AssignLandTerrains(cfg, fields, map.tiles, w, h, offsetX, offsetY, seedClassify);
 
             if (!cfg.keepFieldsOnWorldMap)
                 map.fields = null;
@@ -42,6 +46,7 @@ namespace Rogue.WorldGen
             WorldFields fields,
             WorldTile[] tiles,
             int w, int h,
+            int offsetX, int offsetY,
             int seedHeight,
             out bool[] waterMask,
             out int[] distToWater)
@@ -60,6 +65,8 @@ namespace Rogue.WorldGen
 
             for (int i = 0; i < n; i++)
             {
+                int x = i % w;
+                int y = i / w;
                 float height = fields.heightField[i];
                 bool isWater = height <= cfg.seaLevel;
                 waterMask[i] = isWater;
@@ -68,7 +75,8 @@ namespace Rogue.WorldGen
                 {
                     terrainId = isWater ? cfg.waterTerrainId : cfg.groundTerrainId,
                     flags = (byte)(isWater ? TileFlags.Water : TileFlags.None),
-                    variant = 0
+                    variant = 0,
+                    coordinates = new Vector3Int(x + offsetX, y + offsetY, 0)
                 };
             }
 
@@ -110,6 +118,7 @@ namespace Rogue.WorldGen
             WorldFields fields,
             WorldTile[] tiles,
             int w, int h,
+            int offsetX, int offsetY,
             int seedClassify)
         {
             if (cfg.landRuleSet == null)
@@ -156,11 +165,14 @@ namespace Rogue.WorldGen
                 if (bestScore == float.NegativeInfinity)
                     continue;
 
+                // Preserve coordinates when updating tile
+                Vector3Int coords = tiles[i].coordinates;
                 tiles[i] = new WorldTile
                 {
                     terrainId = bestId,
                     flags = (byte)bestFlags,
                     variant = (byte)(HashUtil.Hash(seedClassify, i) & 0x03),
+                    coordinates = coords
                 };
             }
         }

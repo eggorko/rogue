@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5792c82c8519544f5b6dbf433e8d05b2, type: 3}
   m_Name: World Gen Config
   m_EditorClassIdentifier: Assembly-CSharp::Rogue.WorldGen.WorldGenConfig
-  width: 256
-  height: 256
+  width: 64
+  height: 64
   useRandomSeed: 0
   seed: 33
   seaLevel: 0.2
@@ -22,7 +22,7 @@ MonoBehaviour:
     octaves: 5
     persistence: 0.5
     lacunarity: 2.05
-    offset: {x: 28.2, y: 20.99}
+    offset: {x: 0, y: 0}
     exponent: 1.1
   continentFalloffStrength: 0.6
   continentFalloffPower: 1.6
@@ -45,9 +45,9 @@ MonoBehaviour:
     octaves: 4
     persistence: 0.55
     lacunarity: 2.1
-    offset: {x: 7.77, y: 10.97}
+    offset: {x: 0, y: 0}
     exponent: 1
   waterInfluence: 0.85
   waterInfluenceRadius: 36
   landRuleSet: {fileID: 11400000, guid: 3f9f041e0670a4595ba3b3c54b589609, type: 2}
-  keepFieldsOnWorldMap: 0
+  keepFieldsOnWorldMap: 1

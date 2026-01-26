@@ -46,7 +46,8 @@ namespace Rogue.WorldGen
                 {
                     terrainId = bestId,
                     flags = (byte)bestFlags,
-                    variant = variant
+                    variant = variant,
+                    coordinates = tiles[i].coordinates // Preserve coordinates
                 };
             }
         }

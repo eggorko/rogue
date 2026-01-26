@@ -31,6 +31,7 @@ namespace Rogue.WorldGen
         public int terrainId;
         public byte flags;
         public byte variant;
+        public Vector3Int coordinates;
     }
 
     [Flags]

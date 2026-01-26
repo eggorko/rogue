@@ -750,6 +750,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SceneRoot
   config: {fileID: 11400000, guid: b7c1ceafca0ab4942aa25b4d50b5b07c, type: 2}
   tilemapRenderer: {fileID: 147572564}
+  _currentWorldMap:
+    width: 0
+    height: 0
+    tiles: []
+    fields:
+      heightField: []
+      temperatureField: []
+      moistureField: []
 --- !u!4 &937874078
 Transform:
   m_ObjectHideFlags: 0
@@ -793,6 +801,61 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!1 &1258548209
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1258548211}
+  - component: {fileID: 1258548210}
+  m_Layer: 0
+  m_Name: WorldTileDebug
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1258548210
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1258548209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02a3fbe0cd1a0482aa483490a612cb5e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Rogue.WorldGen.WorldTileDebug
+  tilemap: {fileID: 531667436}
+  worldMap:
+    width: 0
+    height: 0
+    tiles: []
+    fields:
+      heightField: []
+      temperatureField: []
+      moistureField: []
+  camera: {fileID: 444561241}
+  _sceneRoot: {fileID: 937874077}
+--- !u!4 &1258548211
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1258548209}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -3.96622, y: 0.54445, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1397018492
 GameObject:
   m_ObjectHideFlags: 0
@@ -926,3 +989,4 @@ SceneRoots:
   - {fileID: 444561242}
   - {fileID: 937874078}
   - {fileID: 147572563}
+  - {fileID: 1258548211}

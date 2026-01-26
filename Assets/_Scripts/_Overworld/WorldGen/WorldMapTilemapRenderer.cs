@@ -44,13 +44,19 @@ namespace Rogue.WorldGen
                 for (int x = 0; x < w; x++)
                 {
                     int i = row + x;
+                    var tile = map.tiles[i];
+
+
+
                     int terrainId = map.tiles[i].terrainId;
 
                     var def = palette.Get(terrainId);
                     if (def == null || def.tile == null)
                         continue; // or place a debug "missing" tile
 
-                    var cell = new Vector3Int(origin.x + x, origin.y + y, origin.z);
+                    var cell = new Vector3Int(tile.coordinates.x, tile.coordinates.y, tile.coordinates.z);
+                    
+                    //var cell = new Vector3Int(origin.x + x, origin.y + y, origin.z);
                     tilemap.SetTile(cell, def.tile);
                 }
             }
