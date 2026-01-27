@@ -11,6 +11,14 @@ namespace Rogue.WorldGen
 
         public WorldTile[] tiles;
 
+        /// <summary>Snapshot of tiles after landmass (water + ground only), before ruled terrain assignment. Used for base-ground layer rendering.</summary>
+        public WorldTile[] landmassTiles;
+
+        /// <summary>Structural terrain IDs from config; used by renderer to separate landmass vs ruled terrain layers.</summary>
+        public int waterTerrainId;
+
+        public int groundTerrainId;
+
         // Optional: keep for debugging and later systems (weather, exposure, etc.)
         public WorldFields fields;
 
@@ -18,7 +26,9 @@ namespace Rogue.WorldGen
         {
             width = w;
             height = h;
-            tiles = new WorldTile[w * h];
+            int n = w * h;
+            tiles = new WorldTile[n];
+            landmassTiles = new WorldTile[n];
             if (keepFields) fields = new WorldFields(w, h);
         }
 

@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace Rogue.WorldGen
@@ -10,13 +11,15 @@ namespace Rogue.WorldGen
             int h = cfg.height;
 
             var map = new WorldMap(w, h, cfg.keepFieldsOnWorldMap);
+            map.waterTerrainId = cfg.waterTerrainId;
+            map.groundTerrainId = cfg.groundTerrainId;
             var fields = map.fields ?? new WorldFields(w, h);
 
             // Calculate offsets to center the map at (0,0,0) for Unity Tilemap
             int offsetX = -w / 2;
             int offsetY = -h / 2;
 
-            int actualSeed = cfg.useRandomSeed ? Random.Range(int.MinValue, int.MaxValue) : cfg.seed;
+            int actualSeed = cfg.useRandomSeed ? UnityEngine.Random.Range(int.MinValue, int.MaxValue) : cfg.seed;
 
             int seedHeight = HashUtil.Hash(actualSeed, "height");
             int seedTemp = HashUtil.Hash(actualSeed, "temp");
@@ -27,6 +30,9 @@ namespace Rogue.WorldGen
             // Stage 1: Landmass (Height)
             // =========================
             GenerateLandmass(cfg, fields, map.tiles, w, h, offsetX, offsetY, seedHeight, out bool[] waterMask, out int[] distToWater);
+
+            // Snapshot landmass (water + ground only) before rules overwrite tiles; used for base-ground layer.
+            Array.Copy(map.tiles, map.landmassTiles, map.tiles.Length);
 
             // ===================================
             // Stage 2: Climate + Land Assignment

@@ -14,19 +14,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Rogue.WorldGen.WorldGenConfig
   width: 64
   height: 64
-  useRandomSeed: 0
+  useRandomSeed: 1
   seed: 1
-  seaLevel: 0.1
+  seaLevel: 0.2
   heightNoise:
-    frequency: 0.008
-    octaves: 5
+    frequency: 0.006
+    octaves: 3
     persistence: 0.5
     lacunarity: 2
     offset: {x: 0, y: 0}
     exponent: 1
   continentFalloffStrength: 0.65
   continentFalloffPower: 1.5
-  heightSmoothIterations: 1
+  heightSmoothIterations: 8
   waterTerrainId: 0
   groundTerrainId: 1
   temperatureNoise:
@@ -47,7 +47,7 @@ MonoBehaviour:
     lacunarity: 2
     offset: {x: 0, y: 0}
     exponent: 1
-  waterInfluence: 0.6
-  waterInfluenceRadius: 16
+  waterInfluence: 1
+  waterInfluenceRadius: 32
   landRuleSet: {fileID: 11400000, guid: 3f9f041e0670a4595ba3b3c54b589609, type: 2}
   keepFieldsOnWorldMap: 1

@@ -16,7 +16,9 @@ namespace Rogue.WorldGen
 
             var result = new Stage3Result(n);
 
-            int seedBase = HashUtil.Hash(HashUtil.Hash(12345, "stage3"), cfg.seedSalt);
+            int seedBase = cfg.useRandomSeedSalt
+                ? HashUtil.Hash(HashUtil.Hash(12345, "stage3"), Random.Range(int.MinValue, int.MaxValue))
+                : HashUtil.Hash(HashUtil.Hash(12345, "stage3"), cfg.seedSalt);
             // If you want Stage 3 tied to world seed, pass it from your WorldGenConfig when you wire it.
             // For now, we derive from salt only; you can change to Hash(worldSeed, cfg.seedSalt).
 
@@ -226,6 +228,9 @@ namespace Rogue.WorldGen
 
             int w = map.width;
             int h = map.height;
+            // Same offset as WorldTile: center map at (0,0) for Unity Tilemap
+            int offsetX = -w / 2;
+            int offsetY = -h / 2;
 
             // Track placements per layer for spacing
             var occupied = new bool[w * h];
@@ -311,8 +316,8 @@ namespace Rogue.WorldGen
 
                         placements.Add(new ScatterTilePlacement
                         {
-                            x = x,
-                            y = y,
+                            x = x + offsetX,
+                            y = y + offsetY,
                             layer = layer,
                             tile = tile
                         });

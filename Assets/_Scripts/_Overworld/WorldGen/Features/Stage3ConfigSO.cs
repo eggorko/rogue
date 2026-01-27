@@ -7,6 +7,8 @@ namespace Rogue.WorldGen
     public sealed class Stage3ConfigSO : ScriptableObject
     {
         [Header("Seed")]
+        [Tooltip("When true, ignores seedSalt and uses a random value each run (non-deterministic).")]
+        public bool useRandomSeedSalt = false;
         public string seedSalt = "stage3";
 
         [Header("Scatter Sets")]

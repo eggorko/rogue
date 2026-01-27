@@ -7,7 +7,10 @@ namespace Rogue.WorldGen
     public sealed class WorldMapTilemapRenderer : MonoBehaviour
     {
         [Header("References")]
+        [Tooltip("Terrain layer: ruled terrains (desert, forest, etc.). Draws above landmass when landmassTilemap is set.")]
         public Tilemap tilemap;
+        [Tooltip("Base ground layer: water + ground only. If set, two-layer mode: landmass below, terrain above.")]
+        public Tilemap landmassTilemap;
         public TerrainPalette palette;
 
         [Header("Placement")]
@@ -31,33 +34,71 @@ namespace Rogue.WorldGen
 
             palette.BuildLookup();
 
+            bool twoLayer = landmassTilemap != null && map.landmassTiles != null;
+
             if (clearBeforeRender)
+            {
                 tilemap.ClearAllTiles();
+                if (twoLayer)
+                    landmassTilemap.ClearAllTiles();
+            }
 
             int w = map.width;
             int h = map.height;
+            int waterId = map.waterTerrainId;
+            int groundId = map.groundTerrainId;
 
-            // You can speed this up later with SetTilesBlock, but SetTile is fine for MVP sizes.
-            for (int y = 0; y < h; y++)
+            if (twoLayer)
             {
-                int row = y * w;
-                for (int x = 0; x < w; x++)
+                // Layer 1: landmass (water + ground only)
+                for (int y = 0; y < h; y++)
                 {
-                    int i = row + x;
-                    var tile = map.tiles[i];
+                    int row = y * w;
+                    for (int x = 0; x < w; x++)
+                    {
+                        int i = row + x;
+                        var wt = map.landmassTiles[i];
+                        var def = palette.Get(wt.terrainId);
+                        if (def == null || def.tile == null) continue;
+                        var cell = new Vector3Int(wt.coordinates.x, wt.coordinates.y, wt.coordinates.z);
+                        landmassTilemap.SetTile(cell, def.tile);
+                    }
+                }
 
+                // Layer 2: ruled terrain only (skip water and plain ground so landmass shows through)
+                for (int y = 0; y < h; y++)
+                {
+                    int row = y * w;
+                    for (int x = 0; x < w; x++)
+                    {
+                        int i = row + x;
+                        var wt = map.tiles[i];
+                        if (wt.terrainId == waterId || wt.terrainId == groundId)
+                            continue;
+                        var def = palette.Get(wt.terrainId);
+                        if (def == null || def.tile == null) continue;
+                        var cell = new Vector3Int(wt.coordinates.x, wt.coordinates.y, wt.coordinates.z);
+                        tilemap.SetTile(cell, def.tile);
+                    }
+                }
 
-
-                    int terrainId = map.tiles[i].terrainId;
-
-                    var def = palette.Get(terrainId);
-                    if (def == null || def.tile == null)
-                        continue; // or place a debug "missing" tile
-
-                    var cell = new Vector3Int(tile.coordinates.x, tile.coordinates.y, tile.coordinates.z);
-                    
-                    //var cell = new Vector3Int(origin.x + x, origin.y + y, origin.z);
-                    tilemap.SetTile(cell, def.tile);
+                landmassTilemap.RefreshAllTiles();
+            }
+            else
+            {
+                // Single-layer fallback: draw full tiles to terrain tilemap
+                for (int y = 0; y < h; y++)
+                {
+                    int row = y * w;
+                    for (int x = 0; x < w; x++)
+                    {
+                        int i = row + x;
+                        var wt = map.tiles[i];
+                        var def = palette.Get(wt.terrainId);
+                        if (def == null || def.tile == null) continue;
+                        var cell = new Vector3Int(wt.coordinates.x, wt.coordinates.y, wt.coordinates.z);
+                        tilemap.SetTile(cell, def.tile);
+                    }
                 }
             }
 

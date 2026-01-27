@@ -37,6 +37,10 @@ namespace Rogue.WorldGen
         }
 
         public void Start(){
+        }
+
+        public void OnMapGeneration()
+        {
             SetWorldMap(_sceneRoot.CurrentWorldMap);
         }
 

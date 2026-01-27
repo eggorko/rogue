@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: Plains_Terrain
   m_EditorClassIdentifier: Assembly-CSharp::Rogue.WorldGen.TerrainDefinition
   terrainId: 2
-  tile: {fileID: 11400000, guid: 6b95b5848dca842c2978a239928672eb, type: 2}
+  tile: {fileID: 11400000, guid: 63e10a5e4d574437aab69b5d08cc594e, type: 2}
   flags: 1
   movementCost: 1
