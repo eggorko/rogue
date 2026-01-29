@@ -15,9 +15,9 @@ namespace Rogue.WorldGen
             map.groundTerrainId = cfg.groundTerrainId;
             var fields = map.fields ?? new WorldFields(w, h);
 
-            // Calculate offsets to center the map at (0,0,0) for Unity Tilemap
-            int offsetX = -w / 2;
-            int offsetY = -h / 2;
+            Vector2 offset = OffsetUtil.GetCenterOffset(new Vector2(w, h));
+            int offsetX = (int)offset.x;
+            int offsetY = (int)offset.y;
 
             int actualSeed = cfg.useRandomSeed ? UnityEngine.Random.Range(int.MinValue, int.MaxValue) : cfg.seed;
 

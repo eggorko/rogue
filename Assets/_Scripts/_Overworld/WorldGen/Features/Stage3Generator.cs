@@ -64,6 +64,9 @@ namespace Rogue.WorldGen
 
             int w = map.width;
             int h = map.height;
+            Vector2 offset = OffsetUtil.GetCenterOffset(new Vector2(w, h));
+            int offsetX = (int)offset.x;
+            int offsetY = (int)offset.y;
 
             foreach (var def in cfg.poiSet.pois)
             {
@@ -77,15 +80,16 @@ namespace Rogue.WorldGen
                 {
                     attempts++;
 
-                    // Deterministic candidate selection
+                    // Deterministic candidate selection (x,y in grid space)
                     int candidateSeed = HashUtil.Hash(seedPoi, HashUtil.Hash(def.poiId.GetHashCode(), attempts));
                     int x = Mathf.Abs(HashUtil.Hash(candidateSeed, 11)) % Mathf.Max(1, (w - def.width));
                     int y = Mathf.Abs(HashUtil.Hash(candidateSeed, 22)) % Mathf.Max(1, (h - def.height));
 
+            
                     if (!FootprintFits(map, cfg, result, def, x, y))
                         continue;
 
-                    if (!RespectsPoiMinDistance(result.pois, def, x, y))
+                    if (!RespectsPoiMinDistance(result.pois, def, x + offsetX, y + offsetY))
                         continue;
 
                     // Weight by climate fields if available
@@ -94,15 +98,25 @@ namespace Rogue.WorldGen
                     if (roll > Mathf.Clamp01(weight))
                         continue;
 
-                    // Place
+                    // Place (position in world space, same as scatter)
                     var inst = new PoiInstance
                     {
                         poiId = def.poiId,
-                        position = new Vector2Int(x, y),
+                        position = new Vector2Int(x + offsetX, y + offsetY),
                         size = new Vector2Int(def.width, def.height),
-                        localSeed = HashUtil.Hash(candidateSeed, "local")
+                        localSeed = HashUtil.Hash(candidateSeed, "local"),
+                        tile = def.tileVisual
                     };
+                    int poiIndex = result.pois.Count;
                     result.pois.Add(inst);
+
+                    // Map every tile in the footprint to this POI so any occupied tile returns the same PoiInstance
+                    for (int fy = y; fy < y + def.height; fy++)
+                    {
+                        int row = fy * w;
+                        for (int fx = x; fx < x + def.width; fx++)
+                            result.poiIndexByCell[row + fx] = poiIndex;
+                    }
 
                     ReservePoiArea(map, result, def, x, y, cfg.clearScatterInsidePoiClearance);
 
@@ -228,9 +242,9 @@ namespace Rogue.WorldGen
 
             int w = map.width;
             int h = map.height;
-            // Same offset as WorldTile: center map at (0,0) for Unity Tilemap
-            int offsetX = -w / 2;
-            int offsetY = -h / 2;
+            Vector2 offset = OffsetUtil.GetCenterOffset(new Vector2(w, h));
+            int offsetX = (int)offset.x;
+            int offsetY = (int)offset.y;
 
             // Track placements per layer for spacing
             var occupied = new bool[w * h];

@@ -52,6 +52,8 @@ public class SceneRoot : MonoBehaviour
             _currentWorldMapFeatures = stage3Generator.Generate(_currentWorldMap, stage3Config);
 
             stage3TilemapRenderer.Render(_currentWorldMapFeatures);
+
+            stage3TilemapRenderer.InstantiatePois(_currentWorldMapFeatures);
         }
 
         public void Start()

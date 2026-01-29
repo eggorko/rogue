@@ -23,7 +23,7 @@ MonoBehaviour:
   useMoistRange: 0
   minMoist: 0
   maxMoist: 1
-  baseChance: 0.2
+  baseChance: 0.05
   tempDensity:
     serializedVersion: 2
     m_Curve:

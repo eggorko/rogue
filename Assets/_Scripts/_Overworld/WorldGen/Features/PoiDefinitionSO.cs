@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Tilemaps;
 
 namespace Rogue.WorldGen
 {
@@ -8,6 +9,10 @@ namespace Rogue.WorldGen
     {
         [Header("Identity")]
         public string poiId = "ruins";
+
+        [Header("Visual")]
+        [Tooltip("Tile used to render this POI on the tilemap.")]
+        public TileBase tileVisual;
 
         [Header("Placement Count")]
         [Min(0)] public int targetCount = 3;

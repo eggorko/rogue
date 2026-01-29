@@ -15,9 +15,9 @@ MonoBehaviour:
   terrainId: 4
   heightGate: 1
   minHeight: 0.101
-  maxHeight: 0.23
+  maxHeight: 0.25
   moistureGate: 1
-  minMoisture: 0.9
+  minMoisture: 0.8
   maxMoisture: 1
   temperatureGate: 0
   minTemperature: 0

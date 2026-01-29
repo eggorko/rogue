@@ -13,10 +13,11 @@ MonoBehaviour:
   m_Name: Poi Definition
   m_EditorClassIdentifier: Assembly-CSharp::Rogue.WorldGen.PoiDefinitionSO
   poiId: ruins
-  targetCount: 3
-  width: 1
-  height: 1
-  clearanceRadius: 2
+  tileVisual: {fileID: 11400000, guid: 2b0a97db8abf549528357da4213b1f57, type: 2}
+  targetCount: 4
+  width: 2
+  height: 2
+  clearanceRadius: 1
   allowedTerrainIds: 
   minDistance: 20
   baseWeight: 1

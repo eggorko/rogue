@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: SmallMount_Terrain
   m_EditorClassIdentifier: Assembly-CSharp::Rogue.WorldGen.TerrainDefinition
   terrainId: 3
-  tile: {fileID: 11400000, guid: 60ec31d0a0648442a94fbebe662c0760, type: 2}
+  tile: {fileID: 11400000, guid: f8933d273eb924ace998a4a0c225b4c4, type: 2}
   flags: 1
   movementCost: 1

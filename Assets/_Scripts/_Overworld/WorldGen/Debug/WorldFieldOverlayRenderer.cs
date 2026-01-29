@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.Tilemaps;
+using Rogue.WorldGen;
 
 namespace Rogue.WorldGen.DebugView
 {
@@ -44,9 +45,9 @@ namespace Rogue.WorldGen.DebugView
             if (clearBeforeRender)
                 tilemap.ClearAllTiles();
 
-            // Calculate offsets to center the map at (0,0,0) same as WorldMap
-            int offsetX = -w / 2;
-            int offsetY = -h / 2;
+            Vector2 offset = OffsetUtil.GetCenterOffset(new Vector2(w, h));
+            int offsetX = (int)offset.x;
+            int offsetY = (int)offset.y;
 
             // Optional: tighten bounds so Unity does less internal work.
             tilemap.origin = origin;

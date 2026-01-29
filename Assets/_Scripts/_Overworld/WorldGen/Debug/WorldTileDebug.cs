@@ -107,10 +107,9 @@ namespace Rogue.WorldGen
                 // Convert from offset coordinates (centered around 0) to 0-based field coordinates
                 // WorldTile uses offset: x + (-w/2), y + (-h/2)
                 // WorldFields uses 0-based: 0 to width-1, 0 to height-1
-                int offsetX = -map.width / 2;
-                int offsetY = -map.height / 2;
-                int fieldX = t.coordinates.x - offsetX;
-                int fieldY = t.coordinates.y - offsetY;
+                Vector2 offset = OffsetUtil.GetCenterOffset(new Vector2(map.width, map.height));
+                int fieldX = t.coordinates.x - (int)offset.x;
+                int fieldY = t.coordinates.y - (int)offset.y;
                 
                 if (map.fields != null && map.fields.InBounds(fieldX, fieldY))
                 {
@@ -122,6 +121,13 @@ namespace Rogue.WorldGen
                 }else
                 {
                     Debug.LogWarning($"WorldTileDebug: WorldFields data not available for tile at cell {cellPos} (field coords: {fieldX}, {fieldY}, bounds: 0-{map.width-1}, 0-{map.height-1})");
+                }
+
+                // POI occupancy: any tile in a POI footprint returns the same PoiInstance
+                if (_sceneRoot != null && _sceneRoot.CurrentWorldMapFeatures != null &&
+                    _sceneRoot.CurrentWorldMapFeatures.TryGetPoiAt(fieldX, fieldY, map.width, out PoiInstance poiAtTile))
+                {
+                    logMessage += $", POI={poiAtTile.poiId} ({poiAtTile.size.x}x{poiAtTile.size.y} @ {poiAtTile.position})";
                 }
 
                 Debug.Log(logMessage);
