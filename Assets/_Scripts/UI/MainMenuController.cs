@@ -1,0 +1,54 @@
+using UnityEngine;
+using UnityEngine.UIElements;
+using UnityEngine.SceneManagement;
+
+[RequireComponent(typeof(UIDocument))]
+public sealed class MainMenuController : MonoBehaviour
+{
+    [SerializeField] private string gameplaySceneName = "Game";
+
+    private Button _btnPlay;
+    private Button _btnOptions;
+    private Button _btnQuit;
+
+    private void OnEnable()
+    {
+        var root = GetComponent<UIDocument>().rootVisualElement;
+
+        _btnPlay = root.Q<Button>("btnPlay");
+        _btnOptions = root.Q<Button>("btnOptions");
+        _btnQuit = root.Q<Button>("btnQuit");
+
+        _btnPlay.clicked += OnPlayClicked;
+        _btnOptions.clicked += OnOptionsClicked;
+        _btnQuit.clicked += OnQuitClicked;
+    }
+
+    private void OnDisable()
+    {
+        // Avoid leaks/double wiring when domain reload or enable/disable happens
+        if (_btnPlay != null) _btnPlay.clicked -= OnPlayClicked;
+        if (_btnOptions != null) _btnOptions.clicked -= OnOptionsClicked;
+        if (_btnQuit != null) _btnQuit.clicked -= OnQuitClicked;
+    }
+
+    private async void OnPlayClicked()
+    {
+        await SceneLoader.Instance.TryLoad(gameplaySceneName);
+        await SceneLoader.Instance.TryUnloadScene("MainMenu");
+    }
+
+    private void OnOptionsClicked()
+    {
+        Debug.Log("Options clicked (we'll implement a screen next).");
+    }
+
+    private void OnQuitClicked()
+    {
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
+    }
+}

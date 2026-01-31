@@ -17,6 +17,15 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Gameplay/GameWorld.unity
     guid: 1a1e61d9bc7c447baa308738a577fb09
+  - enabled: 1
+    path: Assets/Scenes/Infrastructure/Static.unity
+    guid: 55e152a431bca44659544ae1a82c1f6c
+  - enabled: 1
+    path: Assets/Scenes/Infrastructure/Game.unity
+    guid: a5352831b49bb4737962978142b89947
+  - enabled: 1
+    path: Assets/Scenes/UI/UI.unity
+    guid: bec406b3aba224d208d189c76f5d28ff
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0

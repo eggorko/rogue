@@ -492,6 +492,7 @@ GameObject:
   - component: {fileID: 444561241}
   - component: {fileID: 444561240}
   - component: {fileID: 444561243}
+  - component: {fileID: 444561244}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -617,6 +618,21 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
+--- !u!114 &444561244
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 444561239}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e6a3b19e8e4894d088e0f4fcd37dcf31, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MiddleClickCameraPan
+  _camera: {fileID: 0}
+  panSpeed: 3
+  preserveCameraZ: 1
 --- !u!1 &531667433
 GameObject:
   m_ObjectHideFlags: 0
@@ -1172,6 +1188,7 @@ MonoBehaviour:
     rocks: []
     pois: []
     reservedMask: 
+    poiIndexByCell: 
 --- !u!4 &937874078
 Transform:
   m_ObjectHideFlags: 0

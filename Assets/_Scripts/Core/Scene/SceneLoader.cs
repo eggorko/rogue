@@ -11,8 +11,6 @@ public class SceneLoader : MonoBehaviour, ISceneLoader
     
     public string sceneFolderPath = "Assets/Scenes";
 
-    public string initialSceneName = "MainMenu";
-
     public GameEvent onSceneLoaded;
     
     private readonly HashSet<Scene> _loadedScenes = new HashSet<Scene>();
@@ -28,14 +26,13 @@ public class SceneLoader : MonoBehaviour, ISceneLoader
                 {
                     GameObject go = new GameObject("SceneLoader");
                     _instance = go.AddComponent<SceneLoader>();
-                    DontDestroyOnLoad(go);
                 }
             }
             return _instance;
         }
     }
     
-    private async void Awake()
+    private void Awake()
     {
         if (_instance == null)
         {
@@ -45,13 +42,14 @@ public class SceneLoader : MonoBehaviour, ISceneLoader
         {
             Destroy(gameObject);
         }
+    }
 
-        await TryLoad(initialSceneName);
-
-        onSceneLoaded.Raise();
+    public void Start()
+    {
+        //onSceneLoaded.Raise();
     }
     
-    public async Task<bool> TryLoad(string sceneName)
+    public async Task<bool> TryLoad(string sceneName, bool setActive = true)
     {
         IReadOnlyCollection<string> scenePaths = GetScenePathsAt(sceneFolderPath);
         
@@ -68,7 +66,32 @@ public class SceneLoader : MonoBehaviour, ISceneLoader
             
             if (string.Equals(fileName, sceneName, System.StringComparison.OrdinalIgnoreCase))
             {
-                await LoadSceneAsync(scenePath);
+                await LoadSceneAsync(scenePath, setActive);
+                return true;
+            }
+        }
+        
+        return false;
+    }
+    
+    public async Task<bool> TryUnloadScene(string sceneName)
+    {
+        IReadOnlyCollection<string> scenePaths = GetScenePathsAt(sceneFolderPath);
+        
+        foreach (string scenePath in scenePaths)
+        {
+            int lastSlashIndex = scenePath.LastIndexOf('/');
+            string fileNameWithExt = lastSlashIndex >= 0 
+                ? scenePath.Substring(lastSlashIndex + 1) 
+                : scenePath;
+            
+            string fileName = fileNameWithExt.EndsWith(".unity") 
+                ? fileNameWithExt.Substring(0, fileNameWithExt.Length - 6) 
+                : fileNameWithExt;
+            
+            if (string.Equals(fileName, sceneName, System.StringComparison.OrdinalIgnoreCase))
+            {
+                await UnloadSceneAsync(scenePath);
                 return true;
             }
         }

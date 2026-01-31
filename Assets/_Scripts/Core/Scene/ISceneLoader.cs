@@ -4,6 +4,8 @@ using UnityEngine.SceneManagement;
 
 public interface ISceneLoader
 {
+    Task<bool> TryLoad(string sceneName, bool setActive = true);
+
     Task LoadSceneAsync(string scenePath, bool setActive = true);
 
     Task UnloadSceneAsync(string scenePath);
