@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 76c897624ff5a45bc9daa328d4223a05, type: 3}
   m_Name: World Gen Config Scale
   m_EditorClassIdentifier: Assembly-CSharp::Rogue.WorldGen.WorldGenConfig
-  width: 64
-  height: 64
+  width: 256
+  height: 256
   useRandomSeed: 1
   seed: 1
   seaLevel: 0.2

@@ -12,10 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 29c3898fe16b24c32bdfe0d2449b5e81, type: 3}
   m_Name: SmallMount_Rule
   m_EditorClassIdentifier: Assembly-CSharp::Rogue.WorldGen.TerrainRuleSO
-  terrainId: 0
-  heightGate: 0
-  minHeight: 0
-  maxHeight: 1
+  terrainId: 3
+  heightGate: 1
+  minHeight: 0.65
+  maxHeight: 0.7
   moistureGate: 0
   minMoisture: 0
   maxMoisture: 1

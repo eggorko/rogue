@@ -14,5 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Rogue.WorldGen.TerrainRuleSetSO
   rules:
   - {fileID: 11400000, guid: 0dceb1152fa6c48169bdcf7a3c1e41a7, type: 2}
+  - {fileID: 11400000, guid: 5fdfcc821f75946d8b932062506bd6bd, type: 2}
   bakeCurves: 1
   lutResolution: 256

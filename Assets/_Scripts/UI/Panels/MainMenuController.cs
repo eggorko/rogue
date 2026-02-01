@@ -36,6 +36,7 @@ public sealed class MainMenuController : MonoBehaviour
     {
        EventBus<SceneSwitchEvent>.Publish(new SceneSwitchEvent("MapGenerator"));
        EventBus<UnloadSceneEvent>.Publish(new UnloadSceneEvent("MainMenu"));
+       EventBus<SceneSwitchEvent>.Publish(new SceneSwitchEvent("UI"));
     }
 
     private void OnOptionsClicked()

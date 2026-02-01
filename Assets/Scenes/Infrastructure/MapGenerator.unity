@@ -148,7 +148,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b99251a28bb9045638fb63f30cdffbbd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MapGeneration
-  config: {fileID: 11400000, guid: b7c1ceafca0ab4942aa25b4d50b5b07c, type: 2}
+  config: {fileID: 11400000, guid: d462ccfa88ce2483782ea3e73c0e5bb7, type: 2}
   featureGenConfig: {fileID: 11400000, guid: e36c82d799ae94a45af8383eb1cc602d, type: 2}
 --- !u!4 &1730587686
 Transform:
