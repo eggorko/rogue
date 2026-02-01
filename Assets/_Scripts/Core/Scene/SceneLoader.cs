@@ -11,8 +11,6 @@ public class SceneLoader : MonoBehaviour, ISceneLoader
     
     public string sceneFolderPath = "Assets/Scenes";
 
-    public GameEvent onSceneLoaded;
-    
     private readonly HashSet<Scene> _loadedScenes = new HashSet<Scene>();
     
     public static SceneLoader Instance
@@ -43,12 +41,7 @@ public class SceneLoader : MonoBehaviour, ISceneLoader
             Destroy(gameObject);
         }
     }
-
-    public void Start()
-    {
-        //onSceneLoaded.Raise();
-    }
-    
+        
     public async Task<bool> TryLoad(string sceneName, bool setActive = true)
     {
         IReadOnlyCollection<string> scenePaths = GetScenePathsAt(sceneFolderPath);

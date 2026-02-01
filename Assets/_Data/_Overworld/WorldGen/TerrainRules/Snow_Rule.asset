@@ -9,7 +9,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b2f4fde32dc724b8db75eb25ff0e16dd, type: 3}
+  m_Script: {fileID: 11500000, guid: 29c3898fe16b24c32bdfe0d2449b5e81, type: 3}
   m_Name: Snow_Rule
   m_EditorClassIdentifier: Assembly-CSharp::Rogue.WorldGen.TerrainRuleSO
   terrainId: 0

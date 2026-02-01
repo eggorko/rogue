@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UIElements;
 using UnityEngine.SceneManagement;
@@ -5,8 +6,7 @@ using UnityEngine.SceneManagement;
 [RequireComponent(typeof(UIDocument))]
 public sealed class MainMenuController : MonoBehaviour
 {
-    [SerializeField] private string gameplaySceneName = "Game";
-
+    //[SerializeField] private string gameplaySceneName = "Game";
     private Button _btnPlay;
     private Button _btnOptions;
     private Button _btnQuit;
@@ -32,10 +32,10 @@ public sealed class MainMenuController : MonoBehaviour
         if (_btnQuit != null) _btnQuit.clicked -= OnQuitClicked;
     }
 
-    private async void OnPlayClicked()
+    private void OnPlayClicked()
     {
-        await SceneLoader.Instance.TryLoad(gameplaySceneName);
-        await SceneLoader.Instance.TryUnloadScene("MainMenu");
+       EventBus<SceneSwitchEvent>.Publish(new SceneSwitchEvent("MapGenerator"));
+       EventBus<UnloadSceneEvent>.Publish(new UnloadSceneEvent("MainMenu"));
     }
 
     private void OnOptionsClicked()

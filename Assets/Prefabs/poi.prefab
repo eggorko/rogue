@@ -101,7 +101,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 4813925452189351643}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 262befdebdaf94548a38410e8e987b1e, type: 3}
+  m_Script: {fileID: 11500000, guid: fd497612f5b36405c8bf71d29368ed54, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Rogue.WorldGen.PoiMB
   _poiInstance:

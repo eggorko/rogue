@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using UnityEngine;
 using Rogue.WorldGen;
 using UnityEditor.SceneManagement;
@@ -6,12 +7,7 @@ public class MapGeneration : MonoBehaviour
 {
         public WorldGenConfig config;
         public FeatureGenConfig featureGenConfig;
-        [SerializeField] private WorldMap _currentWorldMap;
-        public WorldMap CurrentWorldMap => _currentWorldMap;
-        [SerializeField] private FeaturesMap _currentWorldMapFeatures;
-        public FeaturesMap CurrentWorldMapFeatures => _currentWorldMapFeatures;
-        
-        public void GenerateWorldMap()
+        public async void Start()
         {
             if (config == null)
             {
@@ -22,14 +18,26 @@ public class MapGeneration : MonoBehaviour
             WorldMapGenerator gen = new WorldMapGenerator();
             WorldMap map = gen.Generate(config);
 
+            FeaturesMap featuresMap = null;
+            if (featureGenConfig != null)
+            {
+                FeatureMapGenerator featureGen = new FeatureMapGenerator();
+                featuresMap = featureGen.Generate(map, featureGenConfig);
+            }
+
+            WorldData worldData = ScriptableObject.CreateInstance<WorldData>();
+            worldData.WorldMap = map;
+            worldData.FeatureMap = featuresMap;
+
+            bool result = await RequestBus<SceneSwitchEvent, bool>.RequestAsync(new SceneSwitchEvent("GameWorld"));
+
+            if (result)
+            {
+                EventBus<WorldDataEvent>.Publish(new WorldDataEvent(worldData));
+                EventBus<UnloadSceneEvent>.Publish(new UnloadSceneEvent("MapGenerator"));
+            }
+            
             Debug.Log($"Generated world: {map.width}x{map.height}, tiles={map.tiles.Length}");
         }
 
-        public void LoadStage3()
-        {
-            FeatureMapGenerator FeatureGenerator = new FeatureMapGenerator();
-
-            _currentWorldMapFeatures = FeatureGenerator.Generate(_currentWorldMap, featureGenConfig);
-
-        }
 }

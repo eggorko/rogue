@@ -256,8 +256,8 @@ GameObject:
   - component: {fileID: 147572563}
   - component: {fileID: 147572562}
   - component: {fileID: 147572564}
-  - component: {fileID: 147572565}
   - component: {fileID: 147572566}
+  - component: {fileID: 147572565}
   m_Layer: 0
   m_Name: Grid
   m_TagString: Untagged
@@ -309,7 +309,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 147572561}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 09ca251f36c704aa384ef3034d91e4fc, type: 3}
+  m_Script: {fileID: 11500000, guid: c5f83426c2a0b48e482aae04cceff4af, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Rogue.WorldGen.WorldMapTilemapRenderer
   tilemap: {fileID: 531667436}
@@ -345,7 +345,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 147572561}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1958170495d024da4bdbda21a4b51523, type: 3}
+  m_Script: {fileID: 11500000, guid: 911b6c4d29dee4dc1a04e73c4a7d61af, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Rogue.WorldGen.Stage3TilemapRenderer
   vegetationTilemap: {fileID: 605174462}
@@ -712,7 +712,7 @@ TilemapRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 1
   m_ChunkSize: {x: 32, y: 32, z: 32}
   m_ChunkCullingBounds: {x: 0, y: 0, z: 0}
   m_MaxChunkCount: 16
@@ -1137,7 +1137,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 147572563}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &937874076
+--- !u!1 &1210876275
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1145,57 +1145,22 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 937874078}
-  - component: {fileID: 937874077}
-  - component: {fileID: 937874079}
-  - component: {fileID: 937874080}
+  - component: {fileID: 1210876276}
+  - component: {fileID: 1210876277}
   m_Layer: 0
-  m_Name: SceneRoot
+  m_Name: WorldInstance
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &937874077
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 937874076}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 95fb31ce816b942c797654e39b395f72, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SceneRoot
-  config: {fileID: 11400000, guid: d462ccfa88ce2483782ea3e73c0e5bb7, type: 2}
-  stage3Config: {fileID: 11400000, guid: e36c82d799ae94a45af8383eb1cc602d, type: 2}
-  tilemapRenderer: {fileID: 147572564}
-  stage3TilemapRenderer: {fileID: 147572566}
-  _currentWorldMap:
-    width: 0
-    height: 0
-    tiles: []
-    landmassTiles: []
-    waterTerrainId: 0
-    groundTerrainId: 0
-    fields:
-      heightField: []
-      temperatureField: []
-      moistureField: []
-  _currentWorldMapFeatures:
-    vegetation: []
-    rocks: []
-    pois: []
-    reservedMask: 
-    poiIndexByCell: 
---- !u!4 &937874078
+--- !u!4 &1210876276
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 937874076}
+  m_GameObject: {fileID: 1210876275}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -1204,149 +1169,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &937874079
+--- !u!114 &1210876277
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 937874076}
+  m_GameObject: {fileID: 1210876275}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fa75ab3241efd4f64905979445f85f20, type: 3}
+  m_Script: {fileID: 11500000, guid: 646baeb469d8248b588f03a50aee0cbb, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::GameEventListener
-  gameEvent: {fileID: 11400000, guid: c3ad246120e3f42b3a99ab57a200ce47, type: 2}
-  response:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 937874077}
-        m_TargetAssemblyTypeName: SceneRoot, Assembly-CSharp
-        m_MethodName: OnSceneLoaded
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
---- !u!114 &937874080
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 937874076}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fa75ab3241efd4f64905979445f85f20, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::GameEventListener
-  gameEvent: {fileID: 11400000, guid: 9f53e342d2e80434ebf010944d47cce2, type: 2}
-  response:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 937874077}
-        m_TargetAssemblyTypeName: SceneRoot, Assembly-CSharp
-        m_MethodName: LoadStage3
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
---- !u!1 &1258548209
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1258548211}
-  - component: {fileID: 1258548210}
-  - component: {fileID: 1258548212}
-  m_Layer: 0
-  m_Name: WorldTileDebug
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1258548210
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1258548209}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7b9b9b06461a04e238cd4bd89d762749, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Rogue.WorldGen.WorldTileDebug
-  tilemap: {fileID: 531667436}
-  worldMap:
-    width: 0
-    height: 0
-    tiles: []
-    landmassTiles: []
-    waterTerrainId: 0
-    groundTerrainId: 0
-    fields:
-      heightField: []
-      temperatureField: []
-      moistureField: []
-  debugCamera: {fileID: 444561241}
-  _sceneRoot: {fileID: 937874077}
---- !u!4 &1258548211
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1258548209}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -3.96622, y: 0.54445, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1258548212
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1258548209}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fa75ab3241efd4f64905979445f85f20, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::GameEventListener
-  gameEvent: {fileID: 11400000, guid: c3ad246120e3f42b3a99ab57a200ce47, type: 2}
-  response:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 1258548210}
-        m_TargetAssemblyTypeName: Rogue.WorldGen.WorldTileDebug, Assembly-CSharp
-        m_MethodName: OnMapGeneration
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+  m_EditorClassIdentifier: '::'
+  worldData: {fileID: 0}
+  worldMapRenderer: {fileID: 147572564}
+  featureMapRenderer: {fileID: 147572566}
 --- !u!1 &1397018492
 GameObject:
   m_ObjectHideFlags: 0
@@ -1508,7 +1345,6 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
+  - {fileID: 1210876276}
   - {fileID: 444561242}
-  - {fileID: 937874078}
   - {fileID: 147572563}
-  - {fileID: 1258548211}

@@ -25,6 +25,13 @@ public sealed class DynamicMenuController : MonoBehaviour
     // Optional: expose events to hook gameplay logic
     public event Action<string> OnMenuItemClicked;
 
+
+    private void Awake()
+    {
+        EventBus<ActionPerformedEvent>.Subscribe(OnActionPerformed);
+    }
+
+
     private void OnEnable()
     {
         var root = GetComponent<UIDocument>().rootVisualElement;
@@ -37,10 +44,12 @@ public sealed class DynamicMenuController : MonoBehaviour
         OnMenuItemClicked += HandleMenuItem;
     }
 
-    private void OnDisable()
+        private void OnDisable()
     {
+        EventBus<ActionPerformedEvent>.Unsubscribe(OnActionPerformed);
         OnMenuItemClicked -= HandleMenuItem;
         ClearMenu(); // important to unhook callbacks if re-enabled
+        EventBus<ActionPerformedEvent>.Unsubscribe(OnActionPerformed);
     }
 
     public void BuildMenu(IReadOnlyList<string> items)
@@ -134,6 +143,14 @@ public sealed class DynamicMenuController : MonoBehaviour
                 Application.Quit();
 #endif
                 break;
+        }
+    }
+
+    private void OnActionPerformed(ActionPerformedEvent evt)
+    {
+        if (evt.ActionName == "Escape")
+        {
+            Toggle();
         }
     }
 }

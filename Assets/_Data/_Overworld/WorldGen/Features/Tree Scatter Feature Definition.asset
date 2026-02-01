@@ -9,13 +9,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4102d1dc3d1c0438d8b3b18ca795fb34, type: 3}
+  m_Script: {fileID: 11500000, guid: fcbcfa5fa2c21420ba06cfcde8738bde, type: 3}
   m_Name: Tree Scatter Feature Definition
   m_EditorClassIdentifier: Assembly-CSharp::Rogue.WorldGen.ScatterFeatureDefinitionSO
   featureId: tree
-  tiles:
-  - {fileID: 11400000, guid: 050d60fcd344645bd90bf81b8e290118, type: 2}
-  allowedTerrainIds: 02000000
+  tiles: []
+  allowedTerrainIds: 
   disallowedTerrainIds: 
   useTempRange: 0
   minTemp: 0
@@ -23,7 +22,7 @@ MonoBehaviour:
   useMoistRange: 0
   minMoist: 0
   maxMoist: 1
-  baseChance: 0.05
+  baseChance: 0.1
   tempDensity:
     serializedVersion: 2
     m_Curve:
@@ -96,7 +95,7 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  minSpacing: 0
+  minSpacing: 1
   useNearWater: 0
   nearWaterMultiplier:
     serializedVersion: 2

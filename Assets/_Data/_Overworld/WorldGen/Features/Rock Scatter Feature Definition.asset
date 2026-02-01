@@ -9,13 +9,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4102d1dc3d1c0438d8b3b18ca795fb34, type: 3}
+  m_Script: {fileID: 11500000, guid: fcbcfa5fa2c21420ba06cfcde8738bde, type: 3}
   m_Name: Rock Scatter Feature Definition
   m_EditorClassIdentifier: Assembly-CSharp::Rogue.WorldGen.ScatterFeatureDefinitionSO
-  featureId: rock
-  tiles:
-  - {fileID: 11400000, guid: b79a02d0e440441d2af9774bbe084f9f, type: 2}
-  allowedTerrainIds: 01000000
+  featureId: tree
+  tiles: []
+  allowedTerrainIds: 
   disallowedTerrainIds: 
   useTempRange: 0
   minTemp: 0
@@ -23,7 +22,7 @@ MonoBehaviour:
   useMoistRange: 0
   minMoist: 0
   maxMoist: 1
-  baseChance: 0.05
+  baseChance: 0.1
   tempDensity:
     serializedVersion: 2
     m_Curve:

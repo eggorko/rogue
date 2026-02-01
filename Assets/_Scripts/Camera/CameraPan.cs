@@ -5,7 +5,7 @@ using UnityEngine;
 /// Attach to the same GameObject as the Camera, or assign a camera reference.
 /// </summary>
 [RequireComponent(typeof(Camera))]
-public class MiddleClickCameraPan : MonoBehaviour
+public class CameraPan : MonoBehaviour
 {
     [Header("Camera")]
     [Tooltip("Camera to pan. If null, uses the Camera on this GameObject.")]

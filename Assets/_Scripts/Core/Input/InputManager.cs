@@ -6,9 +6,6 @@ public class InputManager : MonoBehaviour
     [Header("Input")]
     [SerializeField] private InputActionAsset inputActions;
 
-    [Header("UI Escape")]
-    [SerializeField] private GameEvent escapePressedEvent;
-
     private const string UiActionMapName = "UI";
     private const string EscapeActionName = "Escape";
     private const string MiddleClickActionName = "MiddleClick";
@@ -29,7 +26,7 @@ public class InputManager : MonoBehaviour
 
         _middleClickAction = _uiActionMap.FindAction(MiddleClickActionName);
 
-        _escapeAction.performed += OnEscapePerformed;
+        _escapeAction.performed += OnActionPerformed;
 
         // Enable the whole UI map so actions actually receive input (enabling individual actions is not enough)
         _uiActionMap.Enable();
@@ -40,7 +37,7 @@ public class InputManager : MonoBehaviour
         _uiActionMap?.Disable();
 
         if (_escapeAction != null)
-            _escapeAction.performed -= OnEscapePerformed;
+            _escapeAction.performed -= OnActionPerformed;
     }
 
     private void Update()
@@ -58,8 +55,9 @@ public class InputManager : MonoBehaviour
             EventBus<MiddleClickDragEvent>.Publish(new MiddleClickDragEvent(delta));
     }
 
-    private void OnEscapePerformed(InputAction.CallbackContext context)
+    private void OnActionPerformed(InputAction.CallbackContext context)
     {   
-        escapePressedEvent?.Raise();
+//        Debug.Log("ActionPerformed: " + context.action.name);
+        EventBus<ActionPerformedEvent>.Publish(new ActionPerformedEvent(context.action.name));
     }
 }

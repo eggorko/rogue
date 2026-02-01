@@ -41,7 +41,7 @@ namespace Rogue.WorldGen
 
         public void OnMapGeneration()
         {
-            SetWorldMap(_sceneRoot.CurrentWorldMap);
+            //SetWorldMap(_sceneRoot.CurrentWorldMap);
         }
 
         private void Update()
@@ -65,7 +65,7 @@ namespace Rogue.WorldGen
             WorldMap map = worldMap;
             if (map.tiles.Length == 0 && _sceneRoot != null)
             {
-                map = _sceneRoot.CurrentWorldMap;
+                //map = _sceneRoot.CurrentWorldMap;
             }
 
             if (map == null)
@@ -124,11 +124,11 @@ namespace Rogue.WorldGen
                 }
 
                 // POI occupancy: any tile in a POI footprint returns the same PoiInstance
-                if (_sceneRoot != null && _sceneRoot.CurrentWorldMapFeatures != null &&
-                    _sceneRoot.CurrentWorldMapFeatures.TryGetPoiAt(fieldX, fieldY, map.width, out POIData poiAtTile))
-                {
-                    logMessage += $", POI={poiAtTile.poiId} ({poiAtTile.size.x}x{poiAtTile.size.y} @ {poiAtTile.position})";
-                }
+                // if (_sceneRoot != null && _sceneRoot.CurrentWorldMapFeatures != null &&
+                //     _sceneRoot.CurrentWorldMapFeatures.TryGetPoiAt(fieldX, fieldY, map.width, out POIData poiAtTile))
+                // {
+                //     logMessage += $", POI={poiAtTile.poiId} ({poiAtTile.size.x}x{poiAtTile.size.y} @ {poiAtTile.position})";
+                // }
 
                 Debug.Log(logMessage);
             }
