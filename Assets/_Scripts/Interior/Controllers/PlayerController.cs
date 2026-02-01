@@ -3,13 +3,13 @@ using UnityEngine.InputSystem;
 
 namespace Interior
 {
-[CreateAssetMenu(fileName = "PlayerController", menuName = "Rogue/Controller/Player")]
+[CreateAssetMenu(fileName = "PlayerController", menuName = "Rogue/Interior/Controller/Player")]
 public class PlayerController : Controller
 {
     [Header("Input Actions")]
     [SerializeField] private InputActionAsset inputActions;
     [SerializeField] private string actionMapName = "Player";
-    [SerializeField] private string uiActionMapName = "UI";
+    //[SerializeField] private string uiActionMapName = "UI";
     [SerializeField] private string moveActionName = "Move";
     [SerializeField] private string jumpActionName = "Jump";
     [SerializeField] private string sprintActionName = "Sprint";

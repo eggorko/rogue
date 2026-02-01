@@ -5,7 +5,7 @@ using System.Linq;
 
 namespace Interior
 {
-[CreateAssetMenu(fileName = "TileVisualsDatabase", menuName = "Rogue/Tile Visuals Database")]
+[CreateAssetMenu(fileName = "TileVisualsDatabase", menuName = "Rogue/Interior/Tile Visuals Database")]
 public class TileVisualsDatabase : ScriptableObject {
     public List<TileDefinitionVisualPair> tileVisuals = new List<TileDefinitionVisualPair>();
 

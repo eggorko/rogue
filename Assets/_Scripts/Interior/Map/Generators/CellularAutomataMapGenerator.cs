@@ -4,7 +4,7 @@ using System.Collections.Generic;
 
 namespace Interior
 {
-[CreateAssetMenu(fileName = "CellularAutomataMapGenerator", menuName = "Rogue/Map Generators/Cellular Automata Map Generator")]
+[CreateAssetMenu(fileName = "CellularAutomataMapGenerator", menuName = "Rogue/Interior/Map Generators/Cellular Automata Map Generator")]
 public class CellularAutomataMapGenerator : MapGenerator
 {
     [Header("Tile Definitions")]

@@ -3,7 +3,7 @@ using UnityEngine;
 
 public abstract class GameEventBase : ScriptableObject { }
 
-[CreateAssetMenu(menuName = "Game/Events/Void GameEvent")]
+[CreateAssetMenu(menuName = "Rogue/Core/Events/GameEvent")]
 public class GameEvent : GameEventBase
 {
     private readonly List<IGameEventListener> _listeners = new();

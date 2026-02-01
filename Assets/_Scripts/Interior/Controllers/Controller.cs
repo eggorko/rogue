@@ -2,7 +2,6 @@ using UnityEngine;
 
 namespace Interior
 {
-[CreateAssetMenu(fileName = "Controller", menuName = "Rogue/Controller")]
 public abstract class Controller : ScriptableObject
 {
     /// <summary>

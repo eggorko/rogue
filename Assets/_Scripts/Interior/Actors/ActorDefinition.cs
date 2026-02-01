@@ -6,7 +6,7 @@ using UnityEngine.Serialization;
 namespace Interior
 {
 [Serializable]
-[CreateAssetMenu(fileName = "ActorDefinition", menuName = "Rogue/ActorDefinition")]
+[CreateAssetMenu(fileName = "ActorDefinition", menuName = "Rogue/Interior/ActorDefinition")]
 public class ActorDefinition : ScriptableObject
 {
     public string ActorName;
