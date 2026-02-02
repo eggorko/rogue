@@ -3,32 +3,43 @@ using Rogue.WorldGen;
 
 public class WorldInstance : MonoBehaviour
 {
-
     public WorldData worldData;
-
     public WorldMapRenderer worldMapRenderer;
     public FeatureMapRenderer featureMapRenderer;
-
+    public GameObject worldGenerationPrefab;
+    public WorldDataGameEvent onWorldDataGenerated;
+    
     public void Awake(){
-        EventBus<WorldDataEvent>.Subscribe(OnWorldData);
-        
+
     }
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+        GenerateWorld();
     }
 
-    // Update is called once per frame
+    public void OnEnable(){
+
+        GenerateWorld();
+    }
+
     void Update()
     {
         
     }
 
-    private void OnWorldData(WorldDataEvent evt){ 
-        worldData = evt.Data;
-        Debug.Log("WorldInstance: " + worldData.ToString());
+    public void GenerateWorld()
+    {
+        MapGeneration worldMapGenerator = Instantiate(worldGenerationPrefab, transform).GetComponent<MapGeneration>();
+        WorldData worldData = worldMapGenerator.GenerateMap();
+        SetWorldData(worldData);
+        DestroyImmediate(worldMapGenerator.gameObject);
+    }
+    
+    public void SetWorldData(WorldData data)
+    {
+        worldData = data;
+        onWorldDataGenerated.Raise(worldData);
         worldMapRenderer.Render(worldData.WorldMap);
         featureMapRenderer.Render(worldData.FeatureMap);
     }

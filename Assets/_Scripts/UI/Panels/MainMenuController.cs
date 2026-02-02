@@ -6,11 +6,11 @@ using UnityEngine.SceneManagement;
 [RequireComponent(typeof(UIDocument))]
 public sealed class MainMenuController : MonoBehaviour
 {
-    //[SerializeField] private string gameplaySceneName = "Game";
     private Button _btnPlay;
     private Button _btnOptions;
     private Button _btnQuit;
-
+    public StringGameEvent _stringGameEvent;
+    
     private void OnEnable()
     {
         var root = GetComponent<UIDocument>().rootVisualElement;
@@ -34,9 +34,10 @@ public sealed class MainMenuController : MonoBehaviour
 
     private void OnPlayClicked()
     {
-       EventBus<SceneSwitchEvent>.Publish(new SceneSwitchEvent("MapGenerator"));
+        _stringGameEvent.Raise("GameWorld");
        EventBus<UnloadSceneEvent>.Publish(new UnloadSceneEvent("MainMenu"));
-       EventBus<SceneSwitchEvent>.Publish(new SceneSwitchEvent("UI"));
+       //EventBus<SceneSwitchEvent>.Publish(new SceneSwitchEvent("UI", true));
+        _stringGameEvent.Raise("UI");
     }
 
     private void OnOptionsClicked()

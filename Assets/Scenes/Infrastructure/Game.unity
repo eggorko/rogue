@@ -129,6 +129,7 @@ GameObject:
   m_Component:
   - component: {fileID: 568640349}
   - component: {fileID: 568640350}
+  - component: {fileID: 568640351}
   m_Layer: 0
   m_Name: SceneSwitcher
   m_TagString: Untagged
@@ -163,6 +164,35 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8d748b05a3dd7430ebaa16c0372ac80f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
+  initialScene: MainMenu
+--- !u!114 &568640351
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 568640348}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: caa72ae7700a149b9bfd95a574ec21d0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StringGameEventListener
+  gameEvent: {fileID: 11400000, guid: acc2cc73ac10546b19be8eaecbda1c7a, type: 2}
+  response:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 568640350}
+        m_TargetAssemblyTypeName: SceneSwitcher, Assembly-CSharp
+        m_MethodName: SwitchScene
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

@@ -34,11 +34,16 @@ public class SceneSwitcher : MonoBehaviour
 
     private async void OnSceneSwitch(SceneSwitchEvent evt)
     {
-        await SceneLoader.Instance.TryLoad(evt.SceneName);
+        await SceneLoader.Instance.TryLoad(evt.SceneName, evt.setActive);
     }
 
     private async void OnUnloadScene(UnloadSceneEvent evt)
     {
         await SceneLoader.Instance.TryUnloadScene(evt.SceneName);
+    }
+
+    public async void SwitchScene(string sceneName)
+    {
+        await SceneLoader.Instance.TryLoad(sceneName, true);
     }
 }

@@ -7,12 +7,22 @@ public class MapGeneration : MonoBehaviour
 {
         public WorldGenConfig config;
         public FeatureGenConfig featureGenConfig;
-        public async void Start()
+
+        public StringGameEvent onMapGenerated;
+
+        public WorldDataGameEvent onMapGeneratedWithWorldData;
+
+        public void Start()
+        {
+            WorldData worldData = GenerateMap();
+        }
+
+        public WorldData GenerateMap()
         {
             if (config == null)
             {
                 Debug.LogError("WorldGenRunner: config is null.");
-                return;
+                return null;
             }
 
             WorldMapGenerator gen = new WorldMapGenerator();
@@ -29,15 +39,9 @@ public class MapGeneration : MonoBehaviour
             worldData.WorldMap = map;
             worldData.FeatureMap = featuresMap;
 
-            bool result = await RequestBus<SceneSwitchEvent, bool>.RequestAsync(new SceneSwitchEvent("GameWorld"));
-
-            if (result)
-            {
-                EventBus<WorldDataEvent>.Publish(new WorldDataEvent(worldData));
-                EventBus<UnloadSceneEvent>.Publish(new UnloadSceneEvent("MapGenerator"));
-            }
-            
             Debug.Log($"Generated world: {map.width}x{map.height}, tiles={map.tiles.Length}");
+            return worldData;
+
         }
 
 }

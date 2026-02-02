@@ -1147,6 +1147,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1210876276}
   - component: {fileID: 1210876277}
+  - component: {fileID: 1210876278}
   m_Layer: 0
   m_Name: WorldInstance
   m_TagString: Untagged
@@ -1184,6 +1185,129 @@ MonoBehaviour:
   worldData: {fileID: 0}
   worldMapRenderer: {fileID: 147572564}
   featureMapRenderer: {fileID: 147572566}
+  worldGenerationPrefab: {fileID: 5163797887808990530, guid: dfc9ffad073fb40fdb7b4f77d22cd931, type: 3}
+  onWorldDataGenerated: {fileID: 11400000, guid: 67ee21c729c964f4fbbaaba056ba42f1, type: 2}
+--- !u!114 &1210876278
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1210876275}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a7aaf1a6ec443430081b468d7c500f3f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameEventListener
+  gameEvent: {fileID: 11400000, guid: a0062e4ee92d94d8fb92603eaa83b8db, type: 2}
+  response:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1210876277}
+        m_TargetAssemblyTypeName: WorldInstance, Assembly-CSharp
+        m_MethodName: GenerateWorld
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+--- !u!1 &1230479763
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1230479765}
+  - component: {fileID: 1230479764}
+  - component: {fileID: 1230479766}
+  m_Layer: 0
+  m_Name: WorldMapDebuger
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1230479764
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1230479763}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d06b2c569e4d9427f9ff3ef73abcb31f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Rogue.WorldGen.WorldMapDebuger
+  tilemap: {fileID: 531667436}
+  debugCamera: {fileID: 444561241}
+  worldData: {fileID: 0}
+  worldMap:
+    width: 0
+    height: 0
+    tiles: []
+    landmassTiles: []
+    waterTerrainId: 0
+    groundTerrainId: 0
+    fields:
+      heightField: []
+      temperatureField: []
+      moistureField: []
+  featuresMap:
+    vegetation: []
+    rocks: []
+    pois: []
+    reservedMask: 
+    poiIndexByCell: 
+--- !u!4 &1230479765
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1230479763}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.71931, y: 15.93466, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1230479766
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1230479763}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35d6e95647a1341c9ab884a36b95ddc6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WorldDataGameEventListener
+  gameEvent: {fileID: 11400000, guid: 67ee21c729c964f4fbbaaba056ba42f1, type: 2}
+  response:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1230479764}
+        m_TargetAssemblyTypeName: Rogue.WorldGen.WorldMapDebuger, Assembly-CSharp
+        m_MethodName: setWorldData
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &1397018492
 GameObject:
   m_ObjectHideFlags: 0
@@ -1348,3 +1472,4 @@ SceneRoots:
   - {fileID: 1210876276}
   - {fileID: 444561242}
   - {fileID: 147572563}
+  - {fileID: 1230479765}

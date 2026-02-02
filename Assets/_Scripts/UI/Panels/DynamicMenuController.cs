@@ -7,7 +7,7 @@ using UnityEngine.UIElements;
 public sealed class DynamicMenuController : MonoBehaviour
 {
     [Header("Menu Items (button text + key)")]
-    [SerializeField] private List<string> menuItems = new()
+    private List<string> menuItems = new()
     {
         "Generate Map",
         "Generate Features"
@@ -15,6 +15,8 @@ public sealed class DynamicMenuController : MonoBehaviour
     
     public GameEvent GenereateMap;
     public GameEvent GenereateFeatures;
+
+    public StringGameEvent StringGameEvent;
 
     // Lookup map: name/key -> Button instance
     private readonly Dictionary<string, Button> _buttonsByName = new();
@@ -127,13 +129,16 @@ public sealed class DynamicMenuController : MonoBehaviour
         switch (key)
         {
             case "Generate Map":
-                // load scene, start game, etc.
                 GenereateMap.Raise();
                 break;
 
             case "Generate Features":
                 // show options screen, etc.
                 GenereateFeatures.Raise();
+                break;
+
+            case "String Event Test":
+                StringGameEvent.Raise("Hello World");
                 break;
 
             case "Quit":

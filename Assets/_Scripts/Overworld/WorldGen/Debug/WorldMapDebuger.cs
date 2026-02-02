@@ -11,37 +11,16 @@ namespace Rogue.WorldGen
     /// </summary>
     public class WorldMapDebuger : MonoBehaviour
     {
-        [Header("References")]
-        [Tooltip("The tilemap to query for tile positions")]
         public Tilemap tilemap;
-        
-        [Tooltip("The world map containing tile data. If null, will try to find SceneRoot.")]
-        public WorldMap worldMap;
-        
-        [Tooltip("Camera to use for screen-to-world conversion. If null, uses Camera.main.")]
         public Camera debugCamera;
-
-        public MapGeneration _sceneRoot;
+        public WorldData worldData;
+        public WorldMap worldMap;
+        public FeaturesMap featuresMap;
 
         private void Awake()
         {
             if (debugCamera == null)
                 debugCamera = Camera.main;
-
-          
-        }
-
-        public void SetWorldMap(WorldMap map)
-        {
-            worldMap = map;
-        }
-
-        public void Start(){
-        }
-
-        public void OnMapGeneration()
-        {
-            //SetWorldMap(_sceneRoot.CurrentWorldMap);
         }
 
         private void Update()
@@ -51,6 +30,18 @@ namespace Rogue.WorldGen
             {
                 OnMouseClick();
             }
+        }
+
+        public void OnWorldDataGenerated(WorldDataEvent evt)
+        {
+            setWorldData(evt.Data);
+        }
+
+        public void setWorldData(WorldData data)
+        {
+            worldData = data;
+            worldMap = worldData.WorldMap;
+            featuresMap = worldData.FeatureMap;
         }
 
         private void OnMouseClick()
@@ -63,10 +54,10 @@ namespace Rogue.WorldGen
 
             // Get current WorldMap if not set
             WorldMap map = worldMap;
-            if (map.tiles.Length == 0 && _sceneRoot != null)
-            {
-                //map = _sceneRoot.CurrentWorldMap;
-            }
+            // if (map.tiles.Length == 0 && _worldInstance != null)
+            // {
+            //     //map = _sceneRoot.CurrentWorldMap;
+            // }
 
             if (map == null)
             {
@@ -123,12 +114,16 @@ namespace Rogue.WorldGen
                     Debug.LogWarning($"WorldTileDebug: WorldFields data not available for tile at cell {cellPos} (field coords: {fieldX}, {fieldY}, bounds: 0-{map.width-1}, 0-{map.height-1})");
                 }
 
-                // POI occupancy: any tile in a POI footprint returns the same PoiInstance
-                // if (_sceneRoot != null && _sceneRoot.CurrentWorldMapFeatures != null &&
-                //     _sceneRoot.CurrentWorldMapFeatures.TryGetPoiAt(fieldX, fieldY, map.width, out POIData poiAtTile))
-                // {
-                //     logMessage += $", POI={poiAtTile.poiId} ({poiAtTile.size.x}x{poiAtTile.size.y} @ {poiAtTile.position})";
-                // }
+                if (worldMap != null && featuresMap != null &&
+                    featuresMap.TryGetPoiAt(fieldX, fieldY, map.width, out POIData poiAtTile))
+                {
+                    logMessage += $", POI={poiAtTile.poiId} ({poiAtTile.size.x}x{poiAtTile.size.y} @ {poiAtTile.position})";
+                }
+
+                if (featuresMap != null && featuresMap.TryGetFeatureAt(fieldX, fieldY, map.width, out FeatureData featureAtCell))
+                {
+                    logMessage += $", Feature={featureAtCell.featureId}, Layer={featureAtCell.layer}";
+                }
 
                 Debug.Log(logMessage);
             }

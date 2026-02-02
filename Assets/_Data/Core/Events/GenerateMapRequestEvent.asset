@@ -9,6 +9,6 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d026f3ecdd4b840058c9c4e04cea214f, type: 3}
-  m_Name: MapFeatureGenerationEvent
+  m_Script: {fileID: 11500000, guid: 5e11a0c451a8746c089b3630c779b15f, type: 3}
+  m_Name: GenerateMapRequestEvent
   m_EditorClassIdentifier: Assembly-CSharp::GameEvent

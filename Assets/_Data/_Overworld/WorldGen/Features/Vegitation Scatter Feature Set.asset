@@ -13,4 +13,6 @@ MonoBehaviour:
   m_Name: Vegitation Scatter Feature Set
   m_EditorClassIdentifier: Assembly-CSharp::Rogue.WorldGen.ScatterFeatureSetSO
   layer: 0
-  features: []
+  features:
+  - {fileID: 11400000, guid: d7cd94f2a2e6a4c0885c9e2066e30097, type: 2}
+  - {fileID: 11400000, guid: 24ed47ca8413f46cdac79f9103156c8d, type: 2}

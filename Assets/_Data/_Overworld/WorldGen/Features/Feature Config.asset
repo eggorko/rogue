@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Feature Config
   m_EditorClassIdentifier: Assembly-CSharp::Rogue.WorldGen.Stage3ConfigSO
   useRandomSeedSalt: 1
-  seedSalt: stage3
-  vegetationSet: {fileID: 0}
+  seedSalt: 0
+  vegetationSet: {fileID: 11400000, guid: 4f42c61565f874a5a87e541ffe277db8, type: 2}
   rocksSet: {fileID: 0}
   poiSet: {fileID: 0}
   placePoisFirst: 1

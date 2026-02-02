@@ -19,7 +19,7 @@ public class Bootstrap : MonoBehaviour
         {
             string sceneNameOrPath = initialScenes[i];
             if (string.IsNullOrEmpty(sceneNameOrPath))
-                continue;
+                continue;   
 
             AsyncOperation op = SceneManager.LoadSceneAsync(sceneNameOrPath, LoadSceneMode.Additive);
             if (op == null)

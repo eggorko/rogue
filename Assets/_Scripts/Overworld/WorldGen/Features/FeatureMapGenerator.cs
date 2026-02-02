@@ -333,6 +333,7 @@ namespace Rogue.WorldGen
                             x = x + offsetX,
                             y = y + offsetY,
                             layer = layer,
+                            featureId = def.featureId,
                             tile = tile
                         });
 

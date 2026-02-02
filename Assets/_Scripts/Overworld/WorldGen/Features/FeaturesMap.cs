@@ -63,6 +63,53 @@ namespace Rogue.WorldGen
             poi = pois[idx];
             return true;
         }
+
+        /// <summary>True if the cell (0-based x, y) has a feature; returns that <see cref="FeatureData"/>.</summary>
+        public bool TryGetFeatureAt(int x, int y, int mapWidth, out FeatureData feature)
+        {
+            feature = default;
+            int height = poiIndexByCell.Length / Mathf.Max(1, mapWidth);
+            if (x < 0 || x >= mapWidth || y < 0 || y >= height)
+                return false;
+            Vector2 offset = OffsetUtil.GetCenterOffset(new Vector2(mapWidth, height));
+            int searchX = x + (int)offset.x;
+            int searchY = y + (int)offset.y;
+
+            if (vegetation != null)
+            {
+                foreach (var f in vegetation)
+                {
+                    if (f.x == searchX && f.y == searchY)
+                    {
+                        feature = f;
+                        return true;
+                    }
+                }
+            }
+            if (rocks != null)
+            {
+                foreach (var f in rocks)
+                {
+                    if (f.x == searchX && f.y == searchY)
+                    {
+                        feature = f;
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        /// <summary>True if the cell index has a feature; returns that <see cref="FeatureData"/>.</summary>
+        public bool TryGetFeatureAtCell(int cellIndex, int mapWidth, out FeatureData feature)
+        {
+            feature = default;
+            if (cellIndex < 0 || cellIndex >= poiIndexByCell.Length)
+                return false;
+            int x = cellIndex % mapWidth;
+            int y = cellIndex / mapWidth;
+            return TryGetFeatureAt(x, y, mapWidth, out feature);
+        }
     }
 
     [Serializable]
@@ -71,6 +118,7 @@ namespace Rogue.WorldGen
         public int x;
         public int y;
         public FeatureLayer layer;
+        public string featureId;
         public TileBase tile;
     }
 
