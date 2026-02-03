@@ -53,7 +53,7 @@ namespace Rogue.WorldGen
             int n = map.tiles.Length;
             var mask = new bool[n];
             for (int i = 0; i < n; i++)
-                mask[i] = (((TileFlags)map.tiles[i].flags) & TileFlags.Water) != 0;
+                mask[i] = (map.tiles[i].flags & TileFlags.Water) != 0;
             return mask;
         }
 
@@ -170,7 +170,7 @@ namespace Rogue.WorldGen
                         return false;
 
                     // Prevent placing on water by default if your terrainId list is empty but flags say water
-                    if ((((TileFlags)map.tiles[i].flags) & TileFlags.Water) != 0)
+                    if ((map.tiles[i].flags & TileFlags.Water) != 0)
                         return false;
                 }
             }
@@ -273,7 +273,7 @@ namespace Rogue.WorldGen
                             continue;
 
                         // Never place on water by default
-                        if ((((TileFlags)map.tiles[i].flags) & TileFlags.Water) != 0)
+                        if ((map.tiles[i].flags & TileFlags.Water) != 0)
                             continue;
 
                         // Optional global no-scatter near water

@@ -30,7 +30,7 @@ namespace Rogue.WorldGen
                 float moist = Mathf.Clamp01(fields.moistureField[i]);
 
                 int bestId = tiles[i].terrainId;
-                TileFlags bestFlags = (TileFlags)tiles[i].flags;
+                TileFlags bestFlags = tiles[i].flags;
                 float bestScore = float.NegativeInfinity;
 
                 for (int r = 0; r < landRules.Length; r++)
@@ -56,7 +56,7 @@ namespace Rogue.WorldGen
                 tiles[i] = new WorldTile
                 {
                     terrainId = bestId,
-                    flags = (byte)bestFlags,
+                    flags = bestFlags,
                     variant = (byte)(HashUtil.Hash(seed, i) & 0x03),
                     coordinates = tiles[i].coordinates // Preserve coordinates
                 };

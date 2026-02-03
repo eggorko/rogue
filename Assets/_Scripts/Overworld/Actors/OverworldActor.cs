@@ -55,15 +55,30 @@ namespace Rogue.Overworld
         /// Moves the actor exactly one tile in the given direction.
         /// Direction is snapped to the dominant cardinal axis (N/S/E/W).
         /// Snaps to grid before moving to avoid drift from floating point.
+        /// Only moves if the target tile is walkable (per WorldDataQuery).
         /// </summary>
         public void Move(Vector2 direction)
         {
             if (direction.sqrMagnitude <= 0f) return;
-
-            SnapToGrid();
             Vector2 cardinal = GetCardinalDirection(direction);
             Vector3 delta = new Vector3(cardinal.x, cardinal.y, 0f) * tileWorldSize;
-            transform.position += delta;
+            Vector3 targetPos = transform.position + delta;
+
+        
+                int targetX = Mathf.FloorToInt(targetPos.x / tileWorldSize);
+                int targetY = Mathf.FloorToInt(targetPos.y / tileWorldSize);
+                if (!WorldDataQuery.Instance.IsWalkable(targetX, targetY))
+                {
+                    Debug.LogWarning($"Actor {gameObject.name} cannot move to ({targetX}, {targetY}) because it is not walkable.");
+                    return;
+                }else
+                {
+                    Debug.Log($"Actor {gameObject.name} moved to ({targetX}, {targetY}).");
+                }
+                 
+            
+
+            transform.position = targetPos;
             data.WorldPosition = transform.position;
         }
 

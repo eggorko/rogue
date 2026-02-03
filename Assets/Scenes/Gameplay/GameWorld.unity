@@ -119,6 +119,17 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!114 &16510888 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 263747321388346318, guid: 8e16a49b7398c47f7a54e5b3db0f3acb, type: 3}
+  m_PrefabInstance: {fileID: 309009162}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6921dc74708834e6a924a26b9dd7f236, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Rogue.Overworld.OverworldActor
 --- !u!1 &48564802
 GameObject:
   m_ObjectHideFlags: 0
@@ -550,6 +561,7 @@ GameObject:
   - component: {fileID: 444561240}
   - component: {fileID: 444561243}
   - component: {fileID: 444561244}
+  - component: {fileID: 444561245}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -690,6 +702,24 @@ MonoBehaviour:
   _camera: {fileID: 0}
   panSpeed: 3
   preserveCameraZ: 1
+--- !u!114 &444561245
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 444561239}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e39633aa0839d4f3db278d19023256bf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CameraFollow
+  targetActor: {fileID: 16510888}
+  followSpeed: 5
+  offset: {x: 0, y: 0, z: 0}
+  cameraZ: -10
+  useSmoothing: 1
+  deadZone: 0.1
 --- !u!1 &531667433
 GameObject:
   m_ObjectHideFlags: 0
@@ -1204,7 +1234,9 @@ GameObject:
   m_Component:
   - component: {fileID: 1210876276}
   - component: {fileID: 1210876277}
+  - component: {fileID: 1210876280}
   - component: {fileID: 1210876278}
+  - component: {fileID: 1210876279}
   m_Layer: 0
   m_Name: WorldInstance
   m_TagString: Untagged
@@ -1272,6 +1304,47 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &1210876279
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1210876275}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35d6e95647a1341c9ab884a36b95ddc6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WorldDataGameEventListener
+  gameEvent: {fileID: 11400000, guid: 67ee21c729c964f4fbbaaba056ba42f1, type: 2}
+  response:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1210876280}
+        m_TargetAssemblyTypeName: WorldDataQuery, Assembly-CSharp
+        m_MethodName: SetWorldData
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+--- !u!114 &1210876280
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1210876275}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6307ea7d8af3449029690334542ddff7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WorldDataQuery
+  _worldData: {fileID: 0}
 --- !u!1 &1230479763
 GameObject:
   m_ObjectHideFlags: 0

@@ -80,7 +80,7 @@ namespace Rogue.WorldGen
                 tiles[i] = new WorldTile
                 {
                     terrainId = isWater ? cfg.waterTerrainId : cfg.groundTerrainId,
-                    flags = (byte)(isWater ? TileFlags.Water : TileFlags.None),
+                    flags = isWater ? TileFlags.Water : TileFlags.Walkable,
                     variant = 0,
                     coordinates = new Vector3Int(x + offsetX, y + offsetY, 0)
                 };
@@ -176,7 +176,7 @@ namespace Rogue.WorldGen
                 tiles[i] = new WorldTile
                 {
                     terrainId = bestId,
-                    flags = (byte)bestFlags,
+                    flags = bestFlags,
                     variant = (byte)(HashUtil.Hash(seedClassify, i) & 0x03),
                     coordinates = coords
                 };

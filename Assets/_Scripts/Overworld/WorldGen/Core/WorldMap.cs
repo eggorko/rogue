@@ -39,7 +39,7 @@ namespace Rogue.WorldGen
     public struct WorldTile
     {
         public int terrainId;
-        public byte flags;
+        public TileFlags flags;
         public byte variant;
         public Vector3Int coordinates;
     }
