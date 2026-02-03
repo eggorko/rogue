@@ -18,6 +18,7 @@ namespace Rogue.Overworld
 
         [Header("Runtime")]
         [SerializeField] private OverworldActorData data = new OverworldActorData();
+        public GameEvent onActorMoved;
 
         private IOverworldActorController _controller;
 
@@ -73,10 +74,14 @@ namespace Rogue.Overworld
                     return;
                 }else
                 {
-                    Debug.Log($"Actor {gameObject.name} moved to ({targetX}, {targetY}).");
+                    //Debug.Log($"Actor {gameObject.name} moved to ({targetX}, {targetY}).");
                 }
                  
-            
+            if(onActorMoved != null)
+            {
+                //Debug.Log($"Raising onActorMoved event for {gameObject.name}");
+                onActorMoved.Raise();
+            }
 
             transform.position = targetPos;
             data.WorldPosition = transform.position;

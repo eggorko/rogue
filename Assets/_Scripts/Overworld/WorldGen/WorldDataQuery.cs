@@ -48,7 +48,7 @@ public class WorldDataQuery : MonoBehaviour
         }
 
         var tile = map.tiles[WorldToLocalIndex(map, x, y)];
-        Debug.Log($"Tile ({x}, {y}) is walkable: {tile.flags & TileFlags.Walkable}");
+        //Debug.Log($"Tile ({x}, {y}) is walkable: {tile.flags & TileFlags.Walkable}");
         return (tile.flags & TileFlags.Walkable) != 0;
     }
 

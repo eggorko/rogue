@@ -373,6 +373,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 263747321388346318, guid: 8e16a49b7398c47f7a54e5b3db0f3acb, type: 3}
+      propertyPath: onActorMoved
+      value: 
+      objectReference: {fileID: 11400000, guid: 7c53e58dfb429446f8ef06c06b595fb4, type: 2}
     - target: {fileID: 7283332048711318027, guid: 8e16a49b7398c47f7a54e5b3db0f3acb, type: 3}
       propertyPath: m_LocalPosition.x
       value: 2.72005
@@ -1235,8 +1239,10 @@ GameObject:
   - component: {fileID: 1210876276}
   - component: {fileID: 1210876277}
   - component: {fileID: 1210876280}
+  - component: {fileID: 1210876282}
   - component: {fileID: 1210876278}
   - component: {fileID: 1210876279}
+  - component: {fileID: 1210876281}
   m_Layer: 0
   m_Name: WorldInstance
   m_TagString: Untagged
@@ -1345,6 +1351,58 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WorldDataQuery
   _worldData: {fileID: 0}
+--- !u!114 &1210876281
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1210876275}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a7aaf1a6ec443430081b468d7c500f3f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameEventListener
+  gameEvent: {fileID: 11400000, guid: 7c53e58dfb429446f8ef06c06b595fb4, type: 2}
+  response:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1210876282}
+        m_TargetAssemblyTypeName: GameTimeController, Assembly-CSharp
+        m_MethodName: AdvanceTurns
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+--- !u!114 &1210876282
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1210876275}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 53c0267925f024ec597aa75c25f3ff61, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameTimeController
+  minutesPerTurn: 10
+  hoursPerDay: 24
+  daysPerMonth: 30
+  monthsPerYear: 12
+  startingHour: 6
+  startingMinute: 0
+  startingDay: 11
+  startingMonth: 11
+  startingYear: 1117
+  onTimeChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &1230479763
 GameObject:
   m_ObjectHideFlags: 0
