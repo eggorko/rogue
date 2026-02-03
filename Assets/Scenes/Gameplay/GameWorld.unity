@@ -354,6 +354,63 @@ MonoBehaviour:
   clearBeforeRender: 1
   poiPrefab: {fileID: 1688514563140837944, guid: 82f05026580cc442fba29da1c9b097c2, type: 3}
   poiParent: {fileID: 1601053636}
+--- !u!1001 &309009162
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 7283332048711318027, guid: 8e16a49b7398c47f7a54e5b3db0f3acb, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 2.72005
+      objectReference: {fileID: 0}
+    - target: {fileID: 7283332048711318027, guid: 8e16a49b7398c47f7a54e5b3db0f3acb, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.2031
+      objectReference: {fileID: 0}
+    - target: {fileID: 7283332048711318027, guid: 8e16a49b7398c47f7a54e5b3db0f3acb, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7283332048711318027, guid: 8e16a49b7398c47f7a54e5b3db0f3acb, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7283332048711318027, guid: 8e16a49b7398c47f7a54e5b3db0f3acb, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7283332048711318027, guid: 8e16a49b7398c47f7a54e5b3db0f3acb, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7283332048711318027, guid: 8e16a49b7398c47f7a54e5b3db0f3acb, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7283332048711318027, guid: 8e16a49b7398c47f7a54e5b3db0f3acb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7283332048711318027, guid: 8e16a49b7398c47f7a54e5b3db0f3acb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7283332048711318027, guid: 8e16a49b7398c47f7a54e5b3db0f3acb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8040781744472994861, guid: 8e16a49b7398c47f7a54e5b3db0f3acb, type: 3}
+      propertyPath: m_Name
+      value: OverworldActor
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 8e16a49b7398c47f7a54e5b3db0f3acb, type: 3}
 --- !u!1 &331973270
 GameObject:
   m_ObjectHideFlags: 0
@@ -1473,3 +1530,4 @@ SceneRoots:
   - {fileID: 444561242}
   - {fileID: 147572563}
   - {fileID: 1230479765}
+  - {fileID: 309009162}

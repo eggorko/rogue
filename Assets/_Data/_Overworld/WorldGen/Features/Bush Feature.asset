@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fcbcfa5fa2c21420ba06cfcde8738bde, type: 3}
   m_Name: Bush Feature
   m_EditorClassIdentifier: Assembly-CSharp::Rogue.WorldGen.ScatterFeatureDefinitionSO
-  featureId: busg
+  featureId: bush
   tiles:
   - {fileID: 11400000, guid: b20cb686cfc064d25881fe49ca63e783, type: 2}
   allowedTerrainIds: 02000000
