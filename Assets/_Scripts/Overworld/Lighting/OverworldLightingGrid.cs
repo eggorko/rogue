@@ -41,6 +41,23 @@ namespace Rogue.Overworld.Lighting
                 ApplyLighting();
         }
 
+        /// <summary>Sets base darkness according to the given time-of-day stage. Use with TimeOfDayStageGameEventListener.</summary>
+        public void SetBaseDarknessFromTimeOfDayStage(TimeOfDayStage stage)
+        {
+            float darkness = stage switch
+            {
+                TimeOfDayStage.Night => 0.99f,
+                TimeOfDayStage.Dawn => 0.65f,
+                TimeOfDayStage.Morning => 0.00f,
+                TimeOfDayStage.Noon => 0.00f,
+                TimeOfDayStage.Afternoon => 0.00f,
+                TimeOfDayStage.Evening => 0.35f,
+                TimeOfDayStage.Dusk => 0.75f,
+                _ => baseDarkness
+            };
+            SetBaseDarkness(darkness);
+        }
+
         private Tile _overlayTile;
         private Vector3Int[] _cells;
         private Vector3[] _cellWorldPositions;

@@ -271,6 +271,7 @@ GameObject:
   - component: {fileID: 147572565}
   - component: {fileID: 147572567}
   - component: {fileID: 147572568}
+  - component: {fileID: 147572569}
   m_Layer: 0
   m_Name: Grid
   m_TagString: Untagged
@@ -432,6 +433,35 @@ MonoBehaviour:
         m_TargetAssemblyTypeName: Rogue.Overworld.Lighting.OverworldLightingGrid,
           Assembly-CSharp
         m_MethodName: HandleWorldDataGenerated
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+--- !u!114 &147572569
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 147572561}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 04fb8c28512a64260990e3a2bd055807, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TimeOfDayStageGameEventListener
+  gameEvent: {fileID: 11400000, guid: 37a285f3a6c8c4602b60617d079c03f2, type: 2}
+  response:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 147572567}
+        m_TargetAssemblyTypeName: Rogue.Overworld.Lighting.OverworldLightingGrid,
+          Assembly-CSharp
+        m_MethodName: SetBaseDarknessFromTimeOfDayStage
         m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -1616,18 +1646,60 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 53c0267925f024ec597aa75c25f3ff61, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameTimeController
-  minutesPerTurn: 10
+  minutesPerTurn: 60
   hoursPerDay: 24
   daysPerMonth: 30
   monthsPerYear: 12
-  startingHour: 6
+  startingHour: 7
   startingMinute: 0
-  startingDay: 11
-  startingMonth: 11
-  startingYear: 1117
+  startingDay: 1
+  startingMonth: 1
+  startingYear: 1317
+  timeOfDayStages:
+  - Stage: 0
+    StartHour: 0
+    StartMinute: 0
+    EndHour: 5
+    EndMinute: 0
+  - Stage: 1
+    StartHour: 5
+    StartMinute: 0
+    EndHour: 7
+    EndMinute: 0
+  - Stage: 2
+    StartHour: 7
+    StartMinute: 0
+    EndHour: 12
+    EndMinute: 0
+  - Stage: 3
+    StartHour: 12
+    StartMinute: 0
+    EndHour: 14
+    EndMinute: 0
+  - Stage: 4
+    StartHour: 14
+    StartMinute: 0
+    EndHour: 17
+    EndMinute: 0
+  - Stage: 5
+    StartHour: 17
+    StartMinute: 0
+    EndHour: 20
+    EndMinute: 0
+  - Stage: 6
+    StartHour: 20
+    StartMinute: 0
+    EndHour: 22
+    EndMinute: 0
+  - Stage: 0
+    StartHour: 22
+    StartMinute: 0
+    EndHour: 24
+    EndMinute: 0
   onTimeChanged:
     m_PersistentCalls:
       m_Calls: []
+  onTimeOfDayStageChanged: {fileID: 11400000, guid: 37a285f3a6c8c4602b60617d079c03f2, type: 2}
 --- !u!1 &1230479763
 GameObject:
   m_ObjectHideFlags: 0

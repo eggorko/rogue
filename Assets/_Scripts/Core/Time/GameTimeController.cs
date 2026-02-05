@@ -3,6 +3,38 @@ using UnityEngine;
 using UnityEngine.Events;
 
 /// <summary>
+/// Discrete stages of the day (e.g. morning, evening).
+/// Time ranges are configured in GameTimeController.
+/// </summary>
+public enum TimeOfDayStage
+{
+    Night,
+    Dawn,
+    Morning,
+    Noon,
+    Afternoon,
+    Evening,
+    Dusk
+}
+
+/// <summary>
+/// Configurable time range for a single TimeOfDayStage.
+/// End time is exclusive (e.g. 7:00–12:00 covers 7:00 up to but not including 12:00).
+/// </summary>
+[Serializable]
+public struct TimeOfDayStageRange
+{
+    public TimeOfDayStage Stage;
+    [Range(0, 23)] public int StartHour;
+    [Range(0, 59)] public int StartMinute;
+    [Range(0, 24)] public int EndHour;
+    [Range(0, 59)] public int EndMinute;
+
+    public int StartMinutesFromMidnight => StartHour * 60 + StartMinute;
+    public int EndMinutesFromMidnight => EndHour * 60 + EndMinute;
+}
+
+/// <summary>
 /// Centralised tracker for the game's abstract time.
 /// Keeps the current turn number plus the in-world clock (time-of-day/day/month/year).
 /// </summary>
@@ -11,7 +43,7 @@ public sealed class GameTimeController : MonoBehaviour
     private const int MinutesPerHour = 60;
 
     [Header("Clock Settings")]
-    [SerializeField] [Min(1)] private int minutesPerTurn = 10;
+    [SerializeField] [Min(1)] private int minutesPerTurn = 60;
     [SerializeField] [Min(1)] private int hoursPerDay = 24;
     [SerializeField] [Min(1)] private int daysPerMonth = 30;
     [SerializeField] [Min(1)] private int monthsPerYear = 12;
@@ -23,10 +55,26 @@ public sealed class GameTimeController : MonoBehaviour
     [SerializeField] [Min(1)] private int startingMonth = 1;
     [SerializeField] [Min(1)] private int startingYear = 1;
 
+    [Header("Time of Day Stages")]
+    [Tooltip("Configure time ranges for each stage. End time is exclusive. Order does not matter.")]
+    [SerializeField] private TimeOfDayStageRange[] timeOfDayStages =
+    {
+        new() { Stage = TimeOfDayStage.Night, StartHour = 0, StartMinute = 0, EndHour = 5, EndMinute = 0 },
+        new() { Stage = TimeOfDayStage.Dawn, StartHour = 5, StartMinute = 0, EndHour = 7, EndMinute = 0 },
+        new() { Stage = TimeOfDayStage.Morning, StartHour = 7, StartMinute = 0, EndHour = 12, EndMinute = 0 },
+        new() { Stage = TimeOfDayStage.Noon, StartHour = 12, StartMinute = 0, EndHour = 14, EndMinute = 0 },
+        new() { Stage = TimeOfDayStage.Afternoon, StartHour = 14, StartMinute = 0, EndHour = 17, EndMinute = 0 },
+        new() { Stage = TimeOfDayStage.Evening, StartHour = 17, StartMinute = 0, EndHour = 20, EndMinute = 0 },
+        new() { Stage = TimeOfDayStage.Dusk, StartHour = 20, StartMinute = 0, EndHour = 22, EndMinute = 0 },
+        new() { Stage = TimeOfDayStage.Night, StartHour = 22, StartMinute = 0, EndHour = 24, EndMinute = 0 }
+    };
+
     [Header("Events")]
-    [SerializeField] private GameTimeChangedEvent onTimeChanged = new GameTimeChangedEvent();
+    [SerializeField] private GameTimeChangedEvent onTimeChanged;
+    [SerializeField] private TimeOfDayStageGameEvent onTimeOfDayStageChanged;
 
     private int _currentTurn;
+    private TimeOfDayStage _previousTimeOfDayStage;
     private int _minutesIntoDay;
     private int _currentDay;
     private int _currentMonth;
@@ -39,6 +87,7 @@ public sealed class GameTimeController : MonoBehaviour
     public int CurrentMonth => _currentMonth;
     public int CurrentYear => _currentYear;
     public float NormalizedTimeOfDay => (float)_minutesIntoDay / TotalMinutesPerDay;
+    public TimeOfDayStage CurrentTimeOfDayStage => ResolveTimeOfDayStage(_minutesIntoDay);
     private int TotalMinutesPerDay => hoursPerDay * MinutesPerHour;
 
     private void Awake()
@@ -46,6 +95,10 @@ public sealed class GameTimeController : MonoBehaviour
         SetStartingValues();
     }
 
+
+public void Start(){
+    RaiseTimeChanged();
+}
     /// <summary>
     /// Resets the controller to the configured starting values.
     /// </summary>
@@ -56,6 +109,7 @@ public sealed class GameTimeController : MonoBehaviour
         _currentDay = Mathf.Max(1, startingDay);
         _currentMonth = Mathf.Max(1, startingMonth);
         _currentYear = Mathf.Max(1, startingYear);
+        _previousTimeOfDayStage = CurrentTimeOfDayStage;
 
         RaiseTimeChanged();
     }
@@ -105,7 +159,7 @@ public sealed class GameTimeController : MonoBehaviour
     }
 
     /// <summary>
-    /// Returns the current snapshot (turn + calendar + clock).
+    /// Returns the current snapshot (turn + calendar + clock + time of day stage).
     /// </summary>
     public GameTimeSnapshot GetSnapshot()
     {
@@ -115,7 +169,8 @@ public sealed class GameTimeController : MonoBehaviour
             CurrentMinute,
             _currentDay,
             _currentMonth,
-            _currentYear);
+            _currentYear,
+            CurrentTimeOfDayStage);
     }
 
     private void AdvanceDays(int days)
@@ -171,8 +226,39 @@ public sealed class GameTimeController : MonoBehaviour
        Debug.Log(ToString());
     }
 
+    private TimeOfDayStage ResolveTimeOfDayStage(int minutesIntoDay)
+    {
+        if (timeOfDayStages == null || timeOfDayStages.Length == 0)
+            return TimeOfDayStage.Noon;
+
+        int totalMinutes = TotalMinutesPerDay;
+        int normalizedMinutes = ((minutesIntoDay % totalMinutes) + totalMinutes) % totalMinutes;
+
+        for (int i = 0; i < timeOfDayStages.Length; i++)
+        {
+            var range = timeOfDayStages[i];
+            int start = range.StartMinutesFromMidnight;
+            int end = range.EndMinutesFromMidnight;
+
+            if (end <= start)
+                end += totalMinutes;
+
+            if (normalizedMinutes >= start && normalizedMinutes < end)
+                return range.Stage;
+        }
+
+        return TimeOfDayStage.Noon;
+    }
+
     private void RaiseTimeChanged()
     {
+        TimeOfDayStage currentStage = CurrentTimeOfDayStage;
+        // if (currentStage != _previousTimeOfDayStage)
+        // {
+            onTimeOfDayStageChanged?.Raise(currentStage);
+            _previousTimeOfDayStage = currentStage;
+        //}
+
         onTimeChanged?.Invoke(GetSnapshot());
     }
 
@@ -194,8 +280,9 @@ public readonly struct GameTimeSnapshot
     public readonly int Day;
     public readonly int Month;
     public readonly int Year;
+    public readonly TimeOfDayStage TimeOfDayStage;
 
-    public GameTimeSnapshot(int turn, int hour, int minute, int day, int month, int year)
+    public GameTimeSnapshot(int turn, int hour, int minute, int day, int month, int year, TimeOfDayStage timeOfDayStage = TimeOfDayStage.Noon)
     {
         Turn = turn;
         Hour = hour;
@@ -203,11 +290,12 @@ public readonly struct GameTimeSnapshot
         Day = day;
         Month = month;
         Year = year;
+        TimeOfDayStage = timeOfDayStage;
     }
 
     public override string ToString()
     {
-        return $"Turn {Turn} - {Hour:00}:{Minute:00}, Day {Day}, Month {Month}, Year {Year}";
+        return $"Turn {Turn} - {Hour:00}:{Minute:00}, Day {Day}, Month {Month}, Year {Year} ({TimeOfDayStage})";
     }
 }
 
