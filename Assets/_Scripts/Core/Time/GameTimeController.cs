@@ -1,4 +1,5 @@
 using System;
+using JetBrains.Annotations;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -70,7 +71,7 @@ public sealed class GameTimeController : MonoBehaviour
     };
 
     [Header("Events")]
-    [SerializeField] private GameTimeChangedEvent onTimeChanged;
+    [SerializeField] public GameTimeSnapshotGameEvent onTimeChanged;
     [SerializeField] private TimeOfDayStageGameEvent onTimeOfDayStageChanged;
 
     private int _currentTurn;
@@ -259,7 +260,9 @@ public void Start(){
             _previousTimeOfDayStage = currentStage;
         //}
 
-        onTimeChanged?.Invoke(GetSnapshot());
+        GameTimeSnapshot gameTimeSnapshot = GetSnapshot();
+        Debug.Log(gameTimeSnapshot.ToString());
+        onTimeChanged?.Raise(gameTimeSnapshot);
     }
 
     public override string ToString()
@@ -298,9 +301,3 @@ public readonly struct GameTimeSnapshot
         return $"Turn {Turn} - {Hour:00}:{Minute:00}, Day {Day}, Month {Month}, Year {Year} ({TimeOfDayStage})";
     }
 }
-
-/// <summary>
-/// UnityEvent that dispatches the current GameTimeSnapshot whenever time changes.
-/// </summary>
-[Serializable]
-public sealed class GameTimeChangedEvent : UnityEvent<GameTimeSnapshot> { }
