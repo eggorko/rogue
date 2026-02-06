@@ -188,6 +188,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MainMenuController
   _stringGameEvent: {fileID: 11400000, guid: acc2cc73ac10546b19be8eaecbda1c7a, type: 2}
+  onMusicChanged: {fileID: 11400000, guid: 5bea7c3b22f8c490db72ee66f3e1373a, type: 2}
+  onPlayClicked: {fileID: 11400000, guid: c54ac3e1c5e1341f2847b071ecc76b1a, type: 2}
 --- !u!1 &2008525952
 GameObject:
   m_ObjectHideFlags: 0
