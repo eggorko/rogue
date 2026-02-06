@@ -1696,9 +1696,7 @@ MonoBehaviour:
     StartMinute: 0
     EndHour: 24
     EndMinute: 0
-  onTimeChanged:
-    m_PersistentCalls:
-      m_Calls: []
+  onTimeChanged: {fileID: 11400000, guid: 98b044d40cf5c447f8256ab38806cd7b, type: 2}
   onTimeOfDayStageChanged: {fileID: 11400000, guid: 37a285f3a6c8c4602b60617d079c03f2, type: 2}
 --- !u!1 &1230479763
 GameObject:
