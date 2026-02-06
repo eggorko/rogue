@@ -1,8 +1,8 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
-    <Style src="project://database/Assets/_Scripts/UI/NewUSSFile.uss?fileID=7433441132597879392&amp;guid=730dcfde3c30a4834ad31f44f7afefca&amp;type=3#NewUSSFile" />
+    <Style src="project://database/Assets/_Scripts/UI/USS/NewUSSFile.uss?fileID=7433441132597879392&amp;guid=730dcfde3c30a4834ad31f44f7afefca&amp;type=3#NewUSSFile" />
     <ui:VisualElement name="root" class="root">
-        <ui:VisualElement name="panel" class="panel">
-            <ui:Label text="SSR" name="title" class="title" />
+        <ui:VisualElement name="panel" class="panel" style="background-image: url(&quot;project://database/Assets/Art/UI/tile_0000.png?fileID=2216962988415778236&amp;guid=7e4355056e9cf4ddabc1c16bc905ca67&amp;type=3#tile_0000_0&quot;); -unity-slice-type: tiled; -unity-slice-scale: 3px;">
+            <ui:Label text="C:Ao*" name="title" class="title" style="color: rgb(0, 0, 0); white-space: normal; font-size: 40px;" />
             <ui:Button text="Play" name="btnPlay" class="menu-button" />
             <ui:Button text="Options" name="btnOptions" class="menu-button" />
             <ui:Button text="Quit" name="btnQuit" class="menu-button" />
