@@ -38,7 +38,7 @@ namespace Rogue.Overworld.Lighting
             if (gameTimeController == null || darknessOverTimeOfDay == null || darknessOverTimeOfDay.length == 0)
                 _effectiveBaseDarkness = baseDarkness;
             if (_gridReady)
-                ApplyLighting();
+                MarkLightingDirty();
         }
 
         /// <summary>Sets base darkness according to the given time-of-day stage. Use with TimeOfDayStageGameEventListener.</summary>
@@ -63,6 +63,20 @@ namespace Rogue.Overworld.Lighting
         private Vector3[] _cellWorldPositions;
         private bool _gridReady;
         private float _timeSinceRefresh;
+        private bool _lightingDirty;
+        private float _lastAppliedBaseDarkness;
+        private Color _lastAppliedTileColor;
+        private const float BaseDarknessEpsilon = 0.001f;
+
+        private void OnEnable()
+        {
+            EventBus<OverworldLightChangedEvent>.Subscribe(OnLightChanged);
+        }
+
+        private void OnDisable()
+        {
+            EventBus<OverworldLightChangedEvent>.Unsubscribe(OnLightChanged);
+        }
 
         public void HandleWorldDataGenerated(WorldData data)
         {
@@ -111,26 +125,33 @@ namespace Rogue.Overworld.Lighting
             overlayTilemap.RefreshAllTiles();
             _gridReady = true;
 
-            ApplyLighting();
+            MarkLightingDirty();
         }
 
         private void Update()
         {
-            if (!_gridReady || !updateContinuously)
+            if (!_gridReady)
                 return;
 
-            if (refreshInterval <= 0f)
+            if (updateContinuously)
             {
-                ApplyLighting();
-                return;
+                UpdateEffectiveBaseDarkness();
+                if (HasGridSettingsChanged())
+                    MarkLightingDirty();
             }
 
-            _timeSinceRefresh += Time.deltaTime;
-            if (_timeSinceRefresh < refreshInterval)
-                return;
+            if (_lightingDirty)
+            {
+                if (refreshInterval > 0f)
+                {
+                    _timeSinceRefresh += Time.deltaTime;
+                    if (_timeSinceRefresh < refreshInterval)
+                        return;
+                }
 
-            _timeSinceRefresh = 0f;
-            ApplyLighting();
+                _timeSinceRefresh = 0f;
+                ApplyLighting();
+            }
         }
 
         public void ApplyLighting()
@@ -161,6 +182,9 @@ namespace Rogue.Overworld.Lighting
             }
 
             overlayTilemap.RefreshAllTiles();
+            _lightingDirty = false;
+            _lastAppliedBaseDarkness = _effectiveBaseDarkness;
+            _lastAppliedTileColor = tileColor;
         }
 
         private void UpdateEffectiveBaseDarkness()
@@ -174,6 +198,25 @@ namespace Rogue.Overworld.Lighting
             {
                 _effectiveBaseDarkness = baseDarkness;
             }
+        }
+
+        private bool HasGridSettingsChanged()
+        {
+            return Mathf.Abs(_effectiveBaseDarkness - _lastAppliedBaseDarkness) > BaseDarknessEpsilon
+                   || _lastAppliedTileColor != tileColor;
+        }
+
+        private void MarkLightingDirty()
+        {
+            _lightingDirty = true;
+        }
+
+        private void OnLightChanged(OverworldLightChangedEvent evt)
+        {
+            if (!_gridReady)
+                return;
+
+            MarkLightingDirty();
         }
 
         private void EnsureColorPassthrough()
