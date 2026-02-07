@@ -13,14 +13,33 @@ namespace Rogue.Overworld.Lighting
         [Min(0.01f)]
         public float falloffExponent = 2f;
 
+        private Vector3 _lastPosition;
+        private float _lastRadius;
+        private float _lastIntensity;
+        private float _lastFalloffExponent;
+
         private void OnEnable()
         {
+            CacheState();
             OverworldLightRegistry.Register(this);
+            PublishChanged(transform.position, 0f, transform.position, radius);
         }
 
         private void OnDisable()
         {
             OverworldLightRegistry.Unregister(this);
+            PublishChanged(_lastPosition, _lastRadius, _lastPosition, 0f);
+        }
+
+        private void Update()
+        {
+            if (!HasStateChanged())
+                return;
+
+            Vector3 previousPosition = _lastPosition;
+            float previousRadius = _lastRadius;
+            CacheState();
+            PublishChanged(previousPosition, previousRadius, _lastPosition, _lastRadius);
         }
 
         public float Evaluate(Vector3 worldPosition)
@@ -37,6 +56,28 @@ namespace Rogue.Overworld.Lighting
             float normalized = distance / radius;
             float falloff = Mathf.Pow(1f - normalized, falloffExponent);
             return Mathf.Clamp01(intensity * falloff);
+        }
+
+        private bool HasStateChanged()
+        {
+            return transform.position != _lastPosition
+                   || !Mathf.Approximately(radius, _lastRadius)
+                   || !Mathf.Approximately(intensity, _lastIntensity)
+                   || !Mathf.Approximately(falloffExponent, _lastFalloffExponent);
+        }
+
+        private void CacheState()
+        {
+            _lastPosition = transform.position;
+            _lastRadius = radius;
+            _lastIntensity = intensity;
+            _lastFalloffExponent = falloffExponent;
+        }
+
+        private void PublishChanged(Vector3 previousPosition, float previousRadius, Vector3 currentPosition, float currentRadius)
+        {
+            EventBus<OverworldLightChangedEvent>.Publish(
+                new OverworldLightChangedEvent(this, previousPosition, previousRadius, currentPosition, currentRadius));
         }
     }
 }

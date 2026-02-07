@@ -131,7 +131,7 @@ public void Start(){
         _currentTurn++;
         AdvanceMinutes(minutesPerTurn);
         string v = ToString();
-        Debug.Log(v);
+//        Debug.Log(v);
     }
 
     /// <summary>
@@ -261,7 +261,7 @@ public void Start(){
         //}
 
         GameTimeSnapshot gameTimeSnapshot = GetSnapshot();
-        Debug.Log(gameTimeSnapshot.ToString());
+        //Debug.Log(gameTimeSnapshot.ToString());
         onTimeChanged?.Raise(gameTimeSnapshot);
     }
 

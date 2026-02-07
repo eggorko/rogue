@@ -22,6 +22,8 @@ namespace Rogue.WorldGen
         // Optional: keep for debugging and later systems (weather, exposure, etc.)
         public WorldFields fields;
 
+        [NonSerialized] private System.Collections.Generic.Dictionary<Vector3Int, int> _coordinateLookup;
+
         public WorldMap(int w, int h, bool keepFields)
         {
             width = w;
@@ -33,6 +35,24 @@ namespace Rogue.WorldGen
         }
 
         public int Index(int x, int y) => x + y * width;
+
+        public void BuildCoordinateLookup()
+        {
+            if (_coordinateLookup != null)
+                return;
+
+            _coordinateLookup = new System.Collections.Generic.Dictionary<Vector3Int, int>(tiles.Length);
+            for (int i = 0; i < tiles.Length; i++)
+            {
+                _coordinateLookup[tiles[i].coordinates] = i;
+            }
+        }
+
+        public bool TryGetTileIndex(Vector3Int coordinates, out int index)
+        {
+            BuildCoordinateLookup();
+            return _coordinateLookup.TryGetValue(coordinates, out index);
+        }
     }
 
     [Serializable]

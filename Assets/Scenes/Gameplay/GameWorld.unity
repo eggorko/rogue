@@ -412,7 +412,7 @@ MonoBehaviour:
     m_RotationOrder: 4
   gameTimeController: {fileID: 0}
   refreshInterval: 0
-  updateContinuously: 1
+  updateContinuously: 0
 --- !u!114 &147572568
 MonoBehaviour:
   m_ObjectHideFlags: 0
