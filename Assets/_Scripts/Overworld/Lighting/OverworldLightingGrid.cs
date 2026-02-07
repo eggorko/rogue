@@ -11,23 +11,12 @@ namespace Rogue.Overworld.Lighting
         [Header("Tilemap")]
         [SerializeField] private Tilemap overlayTilemap;
         [SerializeField] private Color tileColor = Color.black;
-        [Tooltip("Optional: assign a material with Transparent render mode if per-cell alpha is ignored. Leave empty to use default.")]
         [SerializeField] private Material transparentOverlayMaterial;
-        [Tooltip("Ensures Tilemap uses white color so per-cell SetColor opacity is not multiplied/overridden.")]
         [SerializeField] private bool enforceColorPassthrough = true;
 
         [Header("Lighting")]
         [Range(0f, 1f)]
         [SerializeField] private float baseDarkness = 0.85f;
-        [Tooltip("Optional: darkness curve over time-of-day (0=midnight, 0.5=noon). If null, uses baseDarkness.")]
-        [SerializeField] private AnimationCurve darknessOverTimeOfDay;
-        [Tooltip("Optional: when set, base darkness is driven by time-of-day curve in real time.")]
-        [SerializeField] private GameTimeController gameTimeController;
-        [Min(0f)]
-        [SerializeField] private float refreshInterval = 0f;
-        [SerializeField] private bool updateContinuously = true;
-
-        /// <summary>Base darkness (0=fully lit, 1=fully dark). Updated in real time when driven by time-of-day curve.</summary>
         public float BaseDarkness => _effectiveBaseDarkness;
         private float _effectiveBaseDarkness;
 
@@ -35,10 +24,9 @@ namespace Rogue.Overworld.Lighting
         public void SetBaseDarkness(float value)
         {
             baseDarkness = Mathf.Clamp01(value);
-            if (gameTimeController == null || darknessOverTimeOfDay == null || darknessOverTimeOfDay.length == 0)
                 _effectiveBaseDarkness = baseDarkness;
             if (_gridReady)
-                ApplyLighting();
+                MarkLightingDirtyAll();
         }
 
         /// <summary>Sets base darkness according to the given time-of-day stage. Use with TimeOfDayStageGameEventListener.</summary>
@@ -62,7 +50,23 @@ namespace Rogue.Overworld.Lighting
         private Vector3Int[] _cells;
         private Vector3[] _cellWorldPositions;
         private bool _gridReady;
-        private float _timeSinceRefresh;
+        private bool _lightingDirty;
+        private bool _lightingDirtyAll;
+        private readonly HashSet<Vector3Int> _dirtyCells = new HashSet<Vector3Int>();
+        private WorldMap _worldMap;
+        private float _lastAppliedBaseDarkness;
+        private Color _lastAppliedTileColor;
+        private const float BaseDarknessEpsilon = 0.001f;
+
+        private void OnEnable()
+        {
+            EventBus<OverworldLightChangedEvent>.Subscribe(OnLightChanged);
+        }
+
+        private void OnDisable()
+        {
+            EventBus<OverworldLightChangedEvent>.Unsubscribe(OnLightChanged);
+        }
 
         public void HandleWorldDataGenerated(WorldData data)
         {
@@ -89,6 +93,9 @@ namespace Rogue.Overworld.Lighting
                 return;
             }
 
+            _worldMap = map;
+            _worldMap.BuildCoordinateLookup();
+
             EnsureTile();
 
             if (enforceColorPassthrough)
@@ -111,26 +118,18 @@ namespace Rogue.Overworld.Lighting
             overlayTilemap.RefreshAllTiles();
             _gridReady = true;
 
-            ApplyLighting();
+            MarkLightingDirtyAll();
         }
 
         private void Update()
         {
-            if (!_gridReady || !updateContinuously)
+            if (!_gridReady)
                 return;
 
-            if (refreshInterval <= 0f)
+            if (_lightingDirty)
             {
                 ApplyLighting();
-                return;
             }
-
-            _timeSinceRefresh += Time.deltaTime;
-            if (_timeSinceRefresh < refreshInterval)
-                return;
-
-            _timeSinceRefresh = 0f;
-            ApplyLighting();
         }
 
         public void ApplyLighting()
@@ -140,6 +139,50 @@ namespace Rogue.Overworld.Lighting
 
             UpdateEffectiveBaseDarkness();
 
+            if (_lightingDirtyAll)
+            {
+                ApplyLightingToAllCells();
+            }
+            else if (_dirtyCells.Count > 0)
+            {
+                ApplyLightingToCells(_dirtyCells);
+            }
+
+            _lightingDirty = false;
+            _lightingDirtyAll = false;
+            _dirtyCells.Clear();
+            _lastAppliedBaseDarkness = _effectiveBaseDarkness;
+            _lastAppliedTileColor = tileColor;
+        }
+
+        private void UpdateEffectiveBaseDarkness()
+        {
+            
+                _effectiveBaseDarkness = baseDarkness;
+        
+        }
+                private void MarkLightingDirtyAll()
+        {
+            _lightingDirty = true;
+            _lightingDirtyAll = true;
+        }
+
+        private void MarkLightingDirtyCells(IEnumerable<Vector3Int> cells)
+        {
+            _lightingDirty = true;
+            foreach (var cell in cells)
+                _dirtyCells.Add(cell);
+        }
+
+        private void OnLightChanged(OverworldLightChangedEvent evt)
+        {
+            if (!_gridReady)
+                return;
+            MarkLightingDirtyCells(GetAffectedCells(evt));
+        }
+
+        private void ApplyLightingToAllCells()
+        {
             IReadOnlyList<OverworldLightSource> sources = OverworldLightRegistry.Sources;
             Color baseColor = tileColor;
 
@@ -163,16 +206,72 @@ namespace Rogue.Overworld.Lighting
             overlayTilemap.RefreshAllTiles();
         }
 
-        private void UpdateEffectiveBaseDarkness()
+        private void ApplyLightingToCells(IEnumerable<Vector3Int> cells)
         {
-            if (gameTimeController != null && darknessOverTimeOfDay != null && darknessOverTimeOfDay.length > 0)
+            IReadOnlyList<OverworldLightSource> sources = OverworldLightRegistry.Sources;
+            Color baseColor = tileColor;
+
+            foreach (var cell in cells)
             {
-                float t = gameTimeController.NormalizedTimeOfDay;
-                _effectiveBaseDarkness = Mathf.Clamp01(darknessOverTimeOfDay.Evaluate(t));
+                if (_worldMap == null || !_worldMap.TryGetTileIndex(cell, out int index))
+                    continue;
+
+                float lightAmount = 0f;
+                Vector3 worldPosition = _cellWorldPositions[index];
+
+                for (int j = 0; j < sources.Count; j++)
+                {
+                    lightAmount += sources[j].Evaluate(worldPosition);
+                    if (lightAmount >= 1f)
+                        break;
+                }
+
+                float opacity = Mathf.Clamp01(_effectiveBaseDarkness - lightAmount);
+                baseColor.a = opacity;
+                overlayTilemap.SetColor(cell, baseColor);
+                overlayTilemap.RefreshTile(cell);
             }
-            else
+        }
+
+        private IEnumerable<Vector3Int> GetAffectedCells(OverworldLightChangedEvent evt)
+        {
+            if (_worldMap == null || overlayTilemap == null)
+                yield break;
+
+            foreach (var cell in GetCellsInRadius(evt.PreviousPosition, evt.PreviousRadius))
+                yield return cell;
+
+            foreach (var cell in GetCellsInRadius(evt.CurrentPosition, evt.CurrentRadius))
+                yield return cell;
+        }
+
+        private IEnumerable<Vector3Int> GetCellsInRadius(Vector3 centerWorld, float radius)
+        {
+            if (radius <= 0f)
+                yield break;
+
+            Vector3 minWorld = centerWorld - new Vector3(radius, radius, 0f);
+            Vector3 maxWorld = centerWorld + new Vector3(radius, radius, 0f);
+
+            Vector3Int minCell = overlayTilemap.WorldToCell(minWorld);
+            Vector3Int maxCell = overlayTilemap.WorldToCell(maxWorld);
+
+            for (int x = minCell.x; x <= maxCell.x; x++)
             {
-                _effectiveBaseDarkness = baseDarkness;
+                for (int y = minCell.y; y <= maxCell.y; y++)
+                {
+                    var cell = new Vector3Int(x, y, 0);
+                    if (!_worldMap.TryGetTileIndex(cell, out int index))
+                        continue;
+
+                    Vector3 worldPosition = _cellWorldPositions[index];
+                    float distance = Vector2.Distance(
+                        new Vector2(centerWorld.x, centerWorld.y),
+                        new Vector2(worldPosition.x, worldPosition.y));
+
+                    if (distance <= radius)
+                        yield return cell;
+                }
             }
         }
 
