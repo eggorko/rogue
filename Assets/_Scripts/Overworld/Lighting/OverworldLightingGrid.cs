@@ -34,7 +34,7 @@ namespace Rogue.Overworld.Lighting
         {
             float darkness = stage switch
             {
-                TimeOfDayStage.Night => 0.99f,
+                TimeOfDayStage.Night => 1f,
                 TimeOfDayStage.Dawn => 0.65f,
                 TimeOfDayStage.Morning => 0.00f,
                 TimeOfDayStage.Noon => 0.00f,

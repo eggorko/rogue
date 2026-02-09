@@ -386,33 +386,6 @@ MonoBehaviour:
   transparentOverlayMaterial: {fileID: 0}
   enforceColorPassthrough: 1
   baseDarkness: 1
-  darknessOverTimeOfDay:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0
-      inSlope: 1
-      outSlope: 1
-      tangentMode: 34
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 1
-      value: 1
-      inSlope: 1
-      outSlope: 1
-      tangentMode: 34
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  gameTimeController: {fileID: 0}
-  refreshInterval: 0
-  updateContinuously: 0
 --- !u!114 &147572568
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -534,6 +507,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 8040781744472994861, guid: 8e16a49b7398c47f7a54e5b3db0f3acb, type: 3}
       insertIndex: -1
       addedObject: {fileID: 999845029}
+    - targetCorrespondingSourceObject: {fileID: 8040781744472994861, guid: 8e16a49b7398c47f7a54e5b3db0f3acb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 999845030}
   m_SourcePrefab: {fileID: 100100000, guid: 8e16a49b7398c47f7a54e5b3db0f3acb, type: 3}
 --- !u!1 &331973270
 GameObject:
@@ -725,7 +701,7 @@ Camera:
   far clip plane: 1000
   field of view: 60
   orthographic: 1
-  orthographic size: 9
+  orthographic size: 4
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -1480,9 +1456,37 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 72c741d63d57b4a34a8e966e5d7cfe15, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Rogue.Overworld.Lighting.OverworldLightSource
-  radius: 6
+  radius: 2
   intensity: 1
   falloffExponent: 2
+--- !u!114 &999845030
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 999845025}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d595eaa8fcc384c6bbd78a5ae56917af, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameTimeSnapshotGameEventListener
+  gameEvent: {fileID: 11400000, guid: 98b044d40cf5c447f8256ab38806cd7b, type: 2}
+  response:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 16510888}
+        m_TargetAssemblyTypeName: Rogue.Overworld.OverworldActor, Assembly-CSharp
+        m_MethodName: DecreaseNeeds
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &1210876275
 GameObject:
   m_ObjectHideFlags: 0

@@ -24,7 +24,12 @@ namespace Rogue.Overworld
 
         public OverworldActorData Data => data;
 
+        /// <summary>Which stat is at 0, or null if none. Use after DecreaseNeeds or poll anytime.</summary>
+        public StatType? StatAtZero => _actorStats?.GetStatAtZero();
+
         public SpriteRenderer _spriteRenderer;
+
+        public ActorStats _actorStats;
 
         private void Awake()
         {
@@ -45,10 +50,28 @@ namespace Rogue.Overworld
             _controller?.Initialize(this);
 
             SnapToGrid();
+            _actorStats = new ActorStats(definition.maxHealth, 100,100,100);
+            _actorStats.SetDecreaseRates(1, 1, 2, 1);
+        }
+
+        public void Start()
+        {
+            
+        }
+
+        public void DecreaseNeeds()
+        {
+            StatType? statAtZero = _actorStats.DecreaseNeeds();
+            if (statAtZero is StatType stat)
+            {
+                Debug.Log("Player is dead of " + stat);
+                this.transform.gameObject.SetActive(false);
+            }
         }
 
         private void Update()
         {
+
         }
 
 
