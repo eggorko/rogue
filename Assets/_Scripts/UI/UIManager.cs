@@ -16,6 +16,8 @@ public sealed class UIManager : MonoBehaviour
     [Header("Screen Definitions")]
     [SerializeField] private UIScreenRegistry _screenRegistry;
 
+    public StringGameEvent _stringGameEvent;
+
     private VisualElement _screensRoot;
     private VisualElement _overlaysRoot;
     private VisualElement _popupsRoot;
@@ -35,7 +37,11 @@ public sealed class UIManager : MonoBehaviour
     {
         EventBus<UIDocumentEvent>.Subscribe(OnUIDocumentEvent);
         EventBus<ShowOverlayUIEvent>.Subscribe(OnShowOverlayUIEvent);
-       
+    }
+
+    public void Start()
+    {
+        _stringGameEvent.Raise("UI"); 
     }
 
     public void Init(){

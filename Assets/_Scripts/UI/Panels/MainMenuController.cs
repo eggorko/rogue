@@ -52,7 +52,7 @@ public sealed class MainMenuController : MonoBehaviour
         _stringGameEvent.Raise("GameWorld");
        EventBus<UnloadSceneEvent>.Publish(new UnloadSceneEvent("MainMenu"));
        //EventBus<SceneSwitchEvent>.Publish(new SceneSwitchEvent("UI", true));
-        _stringGameEvent.Raise("UI");
+       //_stringGameEvent.Raise("UI");
     }
 
     public void OnPlayClickedEvent()

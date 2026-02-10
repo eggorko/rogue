@@ -282,6 +282,7 @@ MonoBehaviour:
   _overlaysRootName: OverlaysRoot
   _popupsRootName: PopupsRoot
   _screenRegistry: {fileID: 11400000, guid: c4dd0028fa1974753847ff970aebf2e1, type: 2}
+  _stringGameEvent: {fileID: 11400000, guid: acc2cc73ac10546b19be8eaecbda1c7a, type: 2}
 --- !u!4 &361863332
 Transform:
   m_ObjectHideFlags: 0

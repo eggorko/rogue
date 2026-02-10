@@ -15,7 +15,6 @@ public class UIDoc : MonoBehaviour
     {
         _uiDocument = GetComponent<UIDocument>();
         EventBus<UIDocumentEvent>.Publish(new UIDocumentEvent(_uiDocument));
-        EventBus<ShowOverlayUIEvent>.Publish(new ShowOverlayUIEvent(UIOverlayId.TopBar));
     }
    
 }
