@@ -1,13 +1,15 @@
 using UnityEngine;
 using UnityEngine.UIElements;
 
-[RequireComponent(typeof(UIDocument))]
-public sealed class TopBarController : MonoBehaviour
+public sealed class TopBarController : IUIOverlayController, IGameEventListener<GameTimeSnapshot>
 {
-    [Header("Icon Sprites")]
-    [SerializeField] private Sprite turnIcon;
-    [SerializeField] private Sprite dayIcon;
-    [SerializeField] private Sprite timeOfDayStageIcon;
+    private VisualElement _root;
+    private UIManager _ui;
+    private GameTimeSnapshotGameEvent _timeChangedEvent;
+
+    private Sprite _turnIcon;
+    private Sprite _dayIcon;
+    private Sprite _timeOfDayStageIcon;
 
     private Label _turnLabel;
     private Label _dayLabel;
@@ -16,9 +18,22 @@ public sealed class TopBarController : MonoBehaviour
     private Image _dayImage;
     private Image _timeOfDayStageImage;
 
-    private void OnEnable()
+    public void SetIcons(Sprite turnIcon, Sprite dayIcon, Sprite timeOfDayStageIcon)
     {
-        var root = GetComponent<UIDocument>().rootVisualElement;
+        _turnIcon = turnIcon;
+        _dayIcon = dayIcon;
+        _timeOfDayStageIcon = timeOfDayStageIcon;
+    }
+
+    public void SetTimeEvent(GameTimeSnapshotGameEvent timeChangedEvent)
+    {
+        _timeChangedEvent = timeChangedEvent;
+    }
+
+    public void Init(VisualElement root, UIManager ui)
+    {
+        _root = root;
+        _ui = ui;
 
         _turnLabel = root.Q<Label>("turnLabel");
         _dayLabel = root.Q<Label>("dayLabel");
@@ -30,7 +45,21 @@ public sealed class TopBarController : MonoBehaviour
         ApplyIcons();
     }
 
-    public void HandleTimeChanged(GameTimeSnapshot snapshot)
+    public void Show(object args = null)
+    {
+        _root.style.display = DisplayStyle.Flex;
+        _timeChangedEvent?.RegisterListener(this);
+    }
+
+    public void Hide()
+    {
+        _timeChangedEvent?.UnregisterListener(this);
+        _root.style.display = DisplayStyle.None;
+    }
+
+    public void OnEventRaised(GameTimeSnapshot value) => HandleTimeChanged(value);
+
+    private void HandleTimeChanged(GameTimeSnapshot snapshot)
     {
         if (_turnLabel != null)
         {
@@ -50,19 +79,19 @@ public sealed class TopBarController : MonoBehaviour
 
     private void ApplyIcons()
     {
-        if (_turnImage != null && turnIcon != null)
+        if (_turnImage != null && _turnIcon != null)
         {
-            _turnImage.style.backgroundImage = new StyleBackground(turnIcon);
+            _turnImage.style.backgroundImage = new StyleBackground(_turnIcon);
         }
 
-        if (_dayImage != null && dayIcon != null)
+        if (_dayImage != null && _dayIcon != null)
         {
-            _dayImage.style.backgroundImage = new StyleBackground(dayIcon);
+            _dayImage.style.backgroundImage = new StyleBackground(_dayIcon);
         }
 
-        if (_timeOfDayStageImage != null && timeOfDayStageIcon != null)
+        if (_timeOfDayStageImage != null && _timeOfDayStageIcon != null)
         {
-            _timeOfDayStageImage.style.backgroundImage = new StyleBackground(timeOfDayStageIcon);
+            _timeOfDayStageImage.style.backgroundImage = new StyleBackground(_timeOfDayStageIcon);
         }
     }
 }

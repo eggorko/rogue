@@ -1,0 +1,46 @@
+<ui:UXML
+    xmlns:ui="UnityEngine.UIElements"
+    xmlns:uie="UnityEditor.UIElements">
+
+    <!-- Root -->
+    <ui:VisualElement
+        name="UIRoot"
+        style="
+            flex-grow: 1;
+            width: 100%;
+            height: 100%;
+            position: relative;
+        ">
+
+        <!-- SCREENS (single active, full screen) -->
+        <ui:VisualElement
+            name="ScreensRoot"
+            picking-mode="Ignore"
+            style="
+                position: absolute;
+                left: 0; right: 0; top: 0; bottom: 0;
+                flex-grow: 1;
+            " />
+
+        <!-- OVERLAYS (HUD, tooltips, status bars) -->
+        <ui:VisualElement
+            name="OverlaysRoot"
+            picking-mode="Ignore"
+            style="
+                position: absolute;
+                left: 0; right: 0; top: 0; bottom: 0;
+                flex-grow: 1;
+            " />
+
+        <!-- POPUPS (modal, input blocking) -->
+        <ui:VisualElement
+            name="PopupsRoot"
+            picking-mode="Position"
+            style="
+                position: absolute;
+                left: 0; right: 0; top: 0; bottom: 0;
+                flex-grow: 1;
+            " />
+
+    </ui:VisualElement>
+</ui:UXML>

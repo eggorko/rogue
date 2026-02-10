@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 534657ce76f354cf3a30b1882ed45f11, type: 3}
+  m_Name: New Top Bar Overlay Definition
+  m_EditorClassIdentifier: Assembly-CSharp::TopBarOverlayDefinition
+  Id: 0
+  Uxml: {fileID: 9197481963319205126, guid: 1da2e6d147ee41a2acbcf7d98f74d455, type: 3}
+  _turnIcon: {fileID: 2093764716, guid: a4c4b783d637b47ca87e7a753e1b0a69, type: 3}
+  _dayIcon: {fileID: -1423585044, guid: a4c4b783d637b47ca87e7a753e1b0a69, type: 3}
+  _timeOfDayStageIcon: {fileID: 2040778643, guid: a4c4b783d637b47ca87e7a753e1b0a69, type: 3}
+  _timeChangedEvent: {fileID: 11400000, guid: 98b044d40cf5c447f8256ab38806cd7b, type: 2}
