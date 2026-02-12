@@ -17,6 +17,7 @@ public class WorldInstance : MonoBehaviour
     {
         GenerateWorld();
                EventBus<ShowOverlayUIEvent>.Publish(new ShowOverlayUIEvent(UIOverlayId.TopBar));
+               EventBus<ShowOverlayUIEvent>.Publish(new ShowOverlayUIEvent(UIOverlayId.StatsPanel));
 
     }
 

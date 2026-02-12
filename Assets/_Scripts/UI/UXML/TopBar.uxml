@@ -1,6 +1,6 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <Style src="project://database/Assets/_Scripts/UI/USS/top-bar.uss?fileID=7433441132597879392&amp;guid=3e8398135f4a4f47a713d92effdc6222&amp;type=3#top-bar" />
-    <ui:VisualElement name="topBar" class="top-bar">
+    <ui:VisualElement name="topBar" class="top-bar" style="bottom: auto; align-items: stretch; justify-content: space-between; align-self: flex-start;">
         <ui:VisualElement name="turnGroup" class="top-bar__group">
             <ui:Image name="turnIcon" class="top-bar__icon" />
             <ui:Label name="turnLabel" text="Turn 0" class="top-bar__label" />

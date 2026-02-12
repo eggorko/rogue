@@ -72,6 +72,7 @@ public sealed class TopBarController : MonoBehaviour, IUIOverlayController, IGam
 
     public void Show(object args = null)
     {
+        Debug.Log("Show Top Bar");
         if (_root != null)
         {
             _root.style.display = DisplayStyle.Flex;

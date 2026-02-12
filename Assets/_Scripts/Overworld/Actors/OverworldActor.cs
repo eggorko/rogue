@@ -31,6 +31,8 @@ namespace Rogue.Overworld
 
         public ActorStats _actorStats;
 
+        public ActorStatsGameEvent onActorStatsChanged;
+
         private void Awake()
         {
             if (definition == null)
@@ -62,6 +64,7 @@ namespace Rogue.Overworld
         public void DecreaseNeeds()
         {
             StatType? statAtZero = _actorStats.DecreaseNeeds();
+            onActorStatsChanged.Raise(_actorStats);
             if (statAtZero is StatType stat)
             {
                 Debug.Log("Player is dead of " + stat);

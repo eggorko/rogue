@@ -16,4 +16,5 @@ public enum UIPopupId
 public enum UIOverlayId
 {
     TopBar,
+    StatsPanel,
 }

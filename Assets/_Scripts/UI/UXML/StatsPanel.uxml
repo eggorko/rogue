@@ -1,0 +1,21 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Assets/_Scripts/UI/USS/stats-panel.uss?fileID=7433441132597879392&amp;guid=74f3f64a07aea448b9e5bea47d0949c4&amp;type=3#stats-panel" />
+    <ui:VisualElement name="statsPanel" class="stats-panel">
+        <ui:VisualElement name="healthGroup" class="stats-panel__group">
+            <ui:Image name="healthIcon" class="stats-panel__icon" style="transform-origin: 80% 80%;" />
+            <ui:Label name="healthLabel" text="0/0" class="stats-panel__label" />
+        </ui:VisualElement>
+        <ui:VisualElement name="hungerGroup" class="stats-panel__group">
+            <ui:Image name="hungerIcon" class="stats-panel__icon" />
+            <ui:Label name="hungerLabel" text="0/0" class="stats-panel__label" />
+        </ui:VisualElement>
+        <ui:VisualElement name="thirstGroup" class="stats-panel__group">
+            <ui:Image name="thirstIcon" class="stats-panel__icon" />
+            <ui:Label name="thirstLabel" text="0/0" class="stats-panel__label" />
+        </ui:VisualElement>
+        <ui:VisualElement name="fatigueGroup" class="stats-panel__group">
+            <ui:Image name="fatigueIcon" class="stats-panel__icon" />
+            <ui:Label name="fatigueLabel" text="0/0" class="stats-panel__label" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
