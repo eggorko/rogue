@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &174072279
+--- !u!1 &1129526628
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,9 +127,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 174072282}
-  - component: {fileID: 174072281}
-  - component: {fileID: 174072280}
+  - component: {fileID: 1129526631}
+  - component: {fileID: 1129526630}
+  - component: {fileID: 1129526629}
   m_Layer: 5
   m_Name: UIDocument
   m_TagString: Untagged
@@ -137,26 +137,30 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &174072280
+--- !u!114 &1129526629
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 174072279}
+  m_GameObject: {fileID: 1129526628}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a849db0bf0c054f3e96ff96c7daaa92f, type: 3}
+  m_Script: {fileID: 11500000, guid: dd11efee52394ab2ad93412923e38d37, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: '::'
-  _uiDocument: {fileID: 0}
---- !u!114 &174072281
+  m_EditorClassIdentifier: Assembly-CSharp::TopBarController
+  _overlayId: 0
+  _turnIcon: {fileID: 2093764716, guid: a4c4b783d637b47ca87e7a753e1b0a69, type: 3}
+  _dayIcon: {fileID: -1423585044, guid: a4c4b783d637b47ca87e7a753e1b0a69, type: 3}
+  _timeOfDayStageIcon: {fileID: 2040778643, guid: a4c4b783d637b47ca87e7a753e1b0a69, type: 3}
+  _timeChangedEvent: {fileID: 11400000, guid: 98b044d40cf5c447f8256ab38806cd7b, type: 2}
+--- !u!114 &1129526630
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 174072279}
+  m_GameObject: {fileID: 1129526628}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
@@ -164,7 +168,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
   m_PanelSettings: {fileID: 11400000, guid: 70a6a0013c99742268b582cc7fd81d6c, type: 2}
   m_ParentUI: {fileID: 0}
-  sourceAsset: {fileID: 9197481963319205126, guid: be85a994658ae43a2b9ef610f93ecdf0, type: 3}
+  sourceAsset: {fileID: 9197481963319205126, guid: 1da2e6d147ee41a2acbcf7d98f74d455, type: 3}
   m_SortingOrder: 0
   m_Position: 0
   m_WorldSpaceSizeMode: 1
@@ -173,13 +177,13 @@ MonoBehaviour:
   m_PivotReferenceSize: 0
   m_Pivot: 0
   m_WorldSpaceCollider: {fileID: 0}
---- !u!4 &174072282
+--- !u!4 &1129526631
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 174072279}
+  m_GameObject: {fileID: 1129526628}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -192,4 +196,4 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 174072282}
+  - {fileID: 1129526631}

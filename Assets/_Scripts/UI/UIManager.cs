@@ -1,33 +1,23 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.UIElements;
 
 public sealed class UIManager : MonoBehaviour
 {
     public static UIManager I { get; private set; }
 
-    [Header("UI Documents / Roots")]
-    [SerializeField] private UIDocument _uiDocument;
-    [SerializeField] private string _screensRootName = "ScreensRoot";
-    [SerializeField] private string _overlaysRootName = "OverlaysRoot";
-    [SerializeField] private string _popupsRootName = "PopupsRoot";
-
-    [Header("Screen Definitions")]
-    [SerializeField] private UIScreenRegistry _screenRegistry;
-
     public StringGameEvent _stringGameEvent;
 
-    private VisualElement _screensRoot;
-    private VisualElement _overlaysRoot;
-    private VisualElement _popupsRoot;
+    private readonly Dictionary<UIOverlayId, IUIOverlayController> _overlayControllers = new();
+    private readonly Dictionary<UIScreenId, IUIScreenController> _screenControllers = new();
+    private readonly Dictionary<UIPopupId, IUIPopupController> _popupControllers = new();
 
-    private readonly Dictionary<UIOverlayId, IUIOverlayController> _overlayCache = new();
-    private readonly Dictionary<UIScreenId, IUIScreenController> _screenCache = new();
     private readonly Stack<IUIScreenController> _screenHistory = new();
     private IUIScreenController _activeScreen;
 
     private readonly Stack<IUIPopupController> _popupStack = new();
+
+    private static readonly List<Action<UIManager>> PendingRegistrations = new();
 
     public event Action<string> ToastRequested;
     public event Action<string> TooltipRequested;
@@ -35,17 +25,7 @@ public sealed class UIManager : MonoBehaviour
 
     private void Awake()
     {
-        EventBus<UIDocumentEvent>.Subscribe(OnUIDocumentEvent);
-        EventBus<ShowOverlayUIEvent>.Subscribe(OnShowOverlayUIEvent);
-    }
-
-    public void Start()
-    {
-        _stringGameEvent.Raise("UI"); 
-    }
-
-    public void Init(){
-     if (I != null && I != this)
+        if (I != null && I != this)
         {
             Destroy(gameObject);
             return;
@@ -53,36 +33,69 @@ public sealed class UIManager : MonoBehaviour
 
         I = this;
 
-        if (_uiDocument == null)
-        {
-            Debug.LogError("UIManager is missing UIDocument reference.");
-            return;
-        }
+        EventBus<ShowOverlayUIEvent>.Subscribe(OnShowOverlayUIEvent);
+        FlushPendingRegistrations();
+    }
 
-        var root = _uiDocument.rootVisualElement;
-        _screensRoot = root.Q<VisualElement>(_screensRootName);
-        _overlaysRoot = root.Q<VisualElement>(_overlaysRootName);
-        _popupsRoot = root.Q<VisualElement>(_popupsRootName);
-
-        if (_screensRoot == null || _overlaysRoot == null || _popupsRoot == null)
-        {
-            Debug.LogError("UI root containers not found. Check UXML root names.");
-        }
+    private void Start()
+    {
+        _stringGameEvent?.Raise("UI");
     }
 
     private void OnDestroy()
     {
+        EventBus<ShowOverlayUIEvent>.Unsubscribe(OnShowOverlayUIEvent);
+
         if (I == this)
         {
             I = null;
         }
     }
 
+    public static void RegisterScreen(UIScreenId id, IUIScreenController controller, bool replaceExisting = true)
+        => RegisterOrQueue(ui => ui.RegisterScreenInternal(id, controller, replaceExisting));
+
+    public static void UnregisterScreen(UIScreenId id, IUIScreenController controller)
+    {
+        if (I == null)
+        {
+            return;
+        }
+
+        I.UnregisterScreenInternal(id, controller);
+    }
+
+    public static void RegisterOverlay(UIOverlayId id, IUIOverlayController controller, bool replaceExisting = true)
+        => RegisterOrQueue(ui => ui.RegisterOverlayInternal(id, controller, replaceExisting));
+
+    public static void UnregisterOverlay(UIOverlayId id, IUIOverlayController controller)
+    {
+        if (I == null)
+        {
+            return;
+        }
+
+        I.UnregisterOverlayInternal(id, controller);
+    }
+
+    public static void RegisterPopup(UIPopupId id, IUIPopupController controller, bool replaceExisting = true)
+        => RegisterOrQueue(ui => ui.RegisterPopupInternal(id, controller, replaceExisting));
+
+    public static void UnregisterPopup(UIPopupId id, IUIPopupController controller)
+    {
+        if (I == null)
+        {
+            return;
+        }
+
+        I.UnregisterPopupInternal(id, controller);
+    }
+
     public void ShowScreen(UIScreenId id, object args = null, bool addToHistory = true)
     {
-        var nextScreen = GetOrCreateScreen(id);
-        if (nextScreen == null)
+        if (!_screenControllers.TryGetValue(id, out var nextScreen))
         {
+            Debug.LogError($"No registered screen controller for id {id}.");
             return;
         }
 
@@ -117,9 +130,9 @@ public sealed class UIManager : MonoBehaviour
 
     public void PushPopup(UIPopupId id, object args = null)
     {
-        var popup = CreatePopup(id);
-        if (popup == null)
+        if (!_popupControllers.TryGetValue(id, out var popup))
         {
+            Debug.LogError($"No registered popup controller for id {id}.");
             return;
         }
 
@@ -139,120 +152,117 @@ public sealed class UIManager : MonoBehaviour
         top.Dispose();
     }
 
-    public VisualElement GetOverlayRoot() => _overlaysRoot;
-
     public void ShowOverlay(UIOverlayId id)
     {
-        var overlay = GetOrCreateOverlay(id);
-        if (overlay != null)
+        if (!_overlayControllers.TryGetValue(id, out var overlay))
         {
-            overlay.Show();
+            Debug.LogError($"No registered overlay controller for id {id}.");
+            return;
         }
+
+        overlay.Show();
     }
 
     public void HideOverlay(UIOverlayId id)
     {
-        if (_overlayCache.TryGetValue(id, out var overlay))
+        if (_overlayControllers.TryGetValue(id, out var overlay))
         {
             overlay.Hide();
         }
     }
 
     public IUIOverlayController GetOverlay(UIOverlayId id)
-    {
-        return _overlayCache.TryGetValue(id, out var overlay) ? overlay : null;
-    }
+        => _overlayControllers.TryGetValue(id, out var overlay) ? overlay : null;
 
-    private IUIOverlayController GetOrCreateOverlay(UIOverlayId id)
+    public void ShowTooltip(string text) => TooltipRequested?.Invoke(text);
+
+    public void ShowModal(string text) => ModalRequested?.Invoke(text);
+
+    public void ShowToast(string text) => ToastRequested?.Invoke(text);
+
+    private static void RegisterOrQueue(Action<UIManager> registration)
     {
-        if (_overlayCache.TryGetValue(id, out var cached))
+        if (I != null)
         {
-            return cached;
+            registration(I);
+            return;
         }
 
-        var def = _screenRegistry.GetOverlay(id);
-        if (def == null)
+        PendingRegistrations.Add(registration);
+    }
+
+    private void FlushPendingRegistrations()
+    {
+        for (var i = 0; i < PendingRegistrations.Count; i++)
         {
-            Debug.LogError($"No UIOverlayDefinition registered for overlay id {id}.");
-            return null;
+            PendingRegistrations[i](this);
         }
 
-        var ve = def.Uxml.CloneTree();
-        _overlaysRoot.Add(ve);
-
-        var controller = def.CreateController();
-        controller.Init(ve, this);
-
-        _overlayCache[id] = controller;
-        return controller;
+        PendingRegistrations.Clear();
     }
 
-    public void ShowTooltip(string text)
+    private void RegisterScreenInternal(UIScreenId id, IUIScreenController controller, bool replaceExisting)
     {
-        TooltipRequested?.Invoke(text);
+        RegisterController(_screenControllers, id, controller, replaceExisting);
+        controller.Init(controller.GetRoot(), this);
     }
 
-    public void ShowModal(string text)
+    private void UnregisterScreenInternal(UIScreenId id, IUIScreenController controller)
     {
-        ModalRequested?.Invoke(text);
-    }
+        UnregisterController(_screenControllers, id, controller);
 
-    public void ShowToast(string text)
-    {
-        ToastRequested?.Invoke(text);
-    }
-
-    private IUIScreenController GetOrCreateScreen(UIScreenId id)
-    {
-        if (_screenCache.TryGetValue(id, out var cached))
+        if (_activeScreen == controller)
         {
-            return cached;
+            _activeScreen = null;
         }
-
-        var def = _screenRegistry.GetScreen(id);
-        if (def == null)
-        {
-            Debug.LogError($"No UIScreenDefinition registered for screen id {id}.");
-            return null;
-        }
-
-        var ve = def.Uxml.CloneTree();
-        _screensRoot.Add(ve);
-
-        var controller = def.CreateController();
-        controller.Init(ve, this);
-
-        _screenCache[id] = controller;
-        return controller;
     }
 
-    private IUIPopupController CreatePopup(UIPopupId id)
+    private void RegisterOverlayInternal(UIOverlayId id, IUIOverlayController controller, bool replaceExisting)
     {
-        var def = _screenRegistry.GetPopup(id);
-        if (def == null)
-        {
-            Debug.LogError($"No UIPopupDefinition registered for popup id {id}.");
-            return null;
-        }
+        RegisterController(_overlayControllers, id, controller, replaceExisting);
+        controller.Init(controller.GetRoot(), this);
+    }
 
-        var ve = def.Uxml.CloneTree();
-        _popupsRoot.Add(ve);
+    private void UnregisterOverlayInternal(UIOverlayId id, IUIOverlayController controller)
+    {
+        UnregisterController(_overlayControllers, id, controller);
+    }
 
-        var controller = def.CreateController() as IUIPopupController;
+    private void RegisterPopupInternal(UIPopupId id, IUIPopupController controller, bool replaceExisting)
+    {
+        RegisterController(_popupControllers, id, controller, replaceExisting);
+        controller.Init(controller.GetRoot(), this);
+    }
+
+    private void UnregisterPopupInternal(UIPopupId id, IUIPopupController controller)
+    {
+        UnregisterController(_popupControllers, id, controller);
+    }
+
+    private static void RegisterController<TId, TController>(Dictionary<TId, TController> map, TId id, TController controller, bool replaceExisting)
+    {
         if (controller == null)
         {
-            Debug.LogError($"Popup definition for id {id} did not create an IUIPopupController.");
-            return null;
+            return;
         }
 
-        controller.Init(ve, this);
-        return controller;
+        if (!replaceExisting && map.ContainsKey(id))
+        {
+            Debug.LogWarning($"UI controller for id {id} is already registered. Skipping.");
+            return;
+        }
+
+        map[id] = controller;
     }
 
-    private void OnUIDocumentEvent(UIDocumentEvent evt)
+    private static void UnregisterController<TId, TController>(Dictionary<TId, TController> map, TId id, TController controller)
     {
-        _uiDocument = evt.UIDocument;
-        Init();
+        if (!map.TryGetValue(id, out var current) || !ReferenceEquals(current, controller))
+        {
+            return;
+        }
+
+        map.Remove(id);
     }
 
     private void OnShowOverlayUIEvent(ShowOverlayUIEvent evt)
