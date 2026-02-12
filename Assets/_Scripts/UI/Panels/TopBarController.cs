@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 
 [RequireComponent(typeof(UIDocument))]
-public sealed class TopBarController : MonoBehaviour, IUIOverlayController, IGameEventListener<GameTimeSnapshot>
+public sealed class TopBarController : MonoBehaviour, IUIOverlayController
 {
     [SerializeField] private UIOverlayId _overlayId = UIOverlayId.TopBar;
 
@@ -11,8 +11,8 @@ public sealed class TopBarController : MonoBehaviour, IUIOverlayController, IGam
     [SerializeField] private Sprite _dayIcon;
     [SerializeField] private Sprite _timeOfDayStageIcon;
 
-    [Header("Events")]
-    [SerializeField] private GameTimeSnapshotGameEvent _timeChangedEvent;
+    [Header("Data Source")]
+    [SerializeField] private GameTimeController _gameTimeController;
 
     private UIDocument _document;
     private VisualElement _root;
@@ -28,6 +28,11 @@ public sealed class TopBarController : MonoBehaviour, IUIOverlayController, IGam
     private void Awake()
     {
         _document = GetComponent<UIDocument>();
+
+        if (_gameTimeController == null)
+        {
+            _gameTimeController = FindFirstObjectByType<GameTimeController>();
+        }
     }
 
     private void OnEnable()
@@ -37,7 +42,6 @@ public sealed class TopBarController : MonoBehaviour, IUIOverlayController, IGam
 
     private void OnDisable()
     {
-        _timeChangedEvent?.UnregisterListener(this);
         UIManager.UnregisterOverlay(_overlayId, this);
         _isInitialized = false;
     }
@@ -77,20 +81,26 @@ public sealed class TopBarController : MonoBehaviour, IUIOverlayController, IGam
             _root.style.display = DisplayStyle.Flex;
         }
 
-        _timeChangedEvent?.RegisterListener(this);
+        BindFromCurrentSnapshot();
     }
 
     public void Hide()
     {
-        _timeChangedEvent?.UnregisterListener(this);
-
         if (_root != null)
         {
             _root.style.display = DisplayStyle.None;
         }
     }
 
-    public void OnEventRaised(GameTimeSnapshot value) => HandleTimeChanged(value);
+    private void BindFromCurrentSnapshot()
+    {
+        if (_gameTimeController == null)
+        {
+            return;
+        }
+
+        HandleTimeChanged(_gameTimeController.GetSnapshot());
+    }
 
     private void HandleTimeChanged(GameTimeSnapshot snapshot)
     {
