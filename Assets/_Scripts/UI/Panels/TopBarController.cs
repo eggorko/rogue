@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 
 [RequireComponent(typeof(UIDocument))]
-public sealed class TopBarController : MonoBehaviour, IUIOverlayController
+public sealed class TopBarController : MonoBehaviour, IUIOverlayController, IGameEventListener<GameTimeSnapshot>
 {
     [SerializeField] private UIOverlayId _overlayId = UIOverlayId.TopBar;
 
@@ -16,10 +16,8 @@ public sealed class TopBarController : MonoBehaviour, IUIOverlayController
 
     private UIDocument _document;
     private VisualElement _root;
+    private TopBarViewModel _viewModel;
 
-    private Label _turnLabel;
-    private Label _dayLabel;
-    private Label _timeOfDayStageLabel;
     private Image _turnImage;
     private Image _dayImage;
     private Image _timeOfDayStageImage;
@@ -38,12 +36,27 @@ public sealed class TopBarController : MonoBehaviour, IUIOverlayController
     private void OnEnable()
     {
         UIManager.RegisterOverlay(_overlayId, this);
+
+        if (_gameTimeController?.onTimeChanged != null)
+        {
+            _gameTimeController.onTimeChanged.RegisterListener(this);
+        }
     }
 
     private void OnDisable()
     {
+        if (_gameTimeController?.onTimeChanged != null)
+        {
+            _gameTimeController.onTimeChanged.UnregisterListener(this);
+        }
+
         UIManager.UnregisterOverlay(_overlayId, this);
         _isInitialized = false;
+    }
+
+    public void OnEventRaised(GameTimeSnapshot value)
+    {
+        _viewModel?.UpdateFromSnapshot(value);
     }
 
     public VisualElement GetRoot() => _document != null ? _document.rootVisualElement : null;
@@ -56,10 +69,13 @@ public sealed class TopBarController : MonoBehaviour, IUIOverlayController
         }
 
         _root = root;
+        _viewModel = new TopBarViewModel();
 
-        _turnLabel = root?.Q<Label>("turnLabel");
-        _dayLabel = root?.Q<Label>("dayLabel");
-        _timeOfDayStageLabel = root?.Q<Label>("timeOfDayStageLabel");
+        if (root != null)
+        {
+            root.dataSource = _viewModel;
+        }
+
         _turnImage = root?.Q<Image>("turnIcon");
         _dayImage = root?.Q<Image>("dayIcon");
         _timeOfDayStageImage = root?.Q<Image>("timeOfDayStageIcon");
@@ -69,6 +85,11 @@ public sealed class TopBarController : MonoBehaviour, IUIOverlayController
         if (_root != null)
         {
             _root.style.display = DisplayStyle.None;
+        }
+
+        if (_gameTimeController != null)
+        {
+            _viewModel.UpdateFromSnapshot(_gameTimeController.GetSnapshot());
         }
 
         _isInitialized = true;
@@ -81,7 +102,10 @@ public sealed class TopBarController : MonoBehaviour, IUIOverlayController
             _root.style.display = DisplayStyle.Flex;
         }
 
-        BindFromCurrentSnapshot();
+        if (_gameTimeController != null && _viewModel != null)
+        {
+            _viewModel.UpdateFromSnapshot(_gameTimeController.GetSnapshot());
+        }
     }
 
     public void Hide()
@@ -89,34 +113,6 @@ public sealed class TopBarController : MonoBehaviour, IUIOverlayController
         if (_root != null)
         {
             _root.style.display = DisplayStyle.None;
-        }
-    }
-
-    private void BindFromCurrentSnapshot()
-    {
-        if (_gameTimeController == null)
-        {
-            return;
-        }
-
-        HandleTimeChanged(_gameTimeController.GetSnapshot());
-    }
-
-    private void HandleTimeChanged(GameTimeSnapshot snapshot)
-    {
-        if (_turnLabel != null)
-        {
-            _turnLabel.text = $"Turn {snapshot.Turn}";
-        }
-
-        if (_dayLabel != null)
-        {
-            _dayLabel.text = $"Day {snapshot.Day}";
-        }
-
-        if (_timeOfDayStageLabel != null)
-        {
-            _timeOfDayStageLabel.text = snapshot.TimeOfDayStage.ToString();
         }
     }
 

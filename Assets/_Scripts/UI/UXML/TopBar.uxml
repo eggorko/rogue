@@ -3,15 +3,15 @@
     <ui:VisualElement name="topBar" class="top-bar">
         <ui:VisualElement name="turnGroup" class="top-bar__group">
             <ui:Image name="turnIcon" class="top-bar__icon" />
-            <ui:Label name="turnLabel" text="Turn 0" class="top-bar__label" />
+            <ui:Label name="turnLabel" text="Turn 0" binding-path="TurnText" class="top-bar__label" />
         </ui:VisualElement>
         <ui:VisualElement name="dayGroup" class="top-bar__group">
             <ui:Image name="dayIcon" class="top-bar__icon" />
-            <ui:Label name="dayLabel" text="Day 1" class="top-bar__label" />
+            <ui:Label name="dayLabel" text="Day 1" binding-path="DayText" class="top-bar__label" />
         </ui:VisualElement>
         <ui:VisualElement name="timeOfDayStageGroup" class="top-bar__group">
             <ui:Image name="timeOfDayStageIcon" class="top-bar__icon" />
-            <ui:Label name="timeOfDayStageLabel" text="Noon" class="top-bar__label" />
+            <ui:Label name="timeOfDayStageLabel" text="Noon" binding-path="TimeOfDayStageText" class="top-bar__label" />
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>
