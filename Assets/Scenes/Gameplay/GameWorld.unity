@@ -456,6 +456,10 @@ PrefabInstance:
       propertyPath: onActorMoved
       value: 
       objectReference: {fileID: 11400000, guid: 7c53e58dfb429446f8ef06c06b595fb4, type: 2}
+    - target: {fileID: 263747321388346318, guid: 8e16a49b7398c47f7a54e5b3db0f3acb, type: 3}
+      propertyPath: onActorStatsChanged
+      value: 
+      objectReference: {fileID: 11400000, guid: 575d4ccbf4487462ca54d1ce19b9756b, type: 2}
     - target: {fileID: 7283332048711318027, guid: 8e16a49b7398c47f7a54e5b3db0f3acb, type: 3}
       propertyPath: m_LocalPosition.x
       value: 2.72005

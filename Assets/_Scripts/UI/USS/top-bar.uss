@@ -10,6 +10,7 @@
     align-items: center;
     justify-content: space-between;
     background-color: rgba(0, 0, 0, 0.65);
+    background-image: url("project://database/Assets/Art/UI/tile_0001.png?fileID=-4783177402104371535&guid=123c99846e9de46e8b0d08341e892619&type=3#tile_0001_0");
 }
 
 .top-bar__group {
