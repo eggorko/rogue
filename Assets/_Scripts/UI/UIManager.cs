@@ -6,7 +6,7 @@ public sealed class UIManager : MonoBehaviour
 {
     public static UIManager I { get; private set; }
 
-    public StringGameEvent _stringGameEvent;
+    public StringGameEvent _showUIPanel;
 
     private readonly Dictionary<UIOverlayId, IUIOverlayController> _overlayControllers = new();
     private readonly Dictionary<UIScreenId, IUIScreenController> _screenControllers = new();
@@ -39,7 +39,12 @@ public sealed class UIManager : MonoBehaviour
 
     private void Start()
     {
-        _stringGameEvent?.Raise("UI");
+        _showUIPanel?.Raise("UI");
+
+        foreach (var overlay in _overlayControllers)
+        {
+            overlay.Value.Hide();
+        }
     }
 
     private void OnDestroy()
@@ -204,7 +209,7 @@ public sealed class UIManager : MonoBehaviour
     private void RegisterScreenInternal(UIScreenId id, IUIScreenController controller, bool replaceExisting)
     {
         RegisterController(_screenControllers, id, controller, replaceExisting);
-        controller.Init(controller.GetRoot(), this);
+        //controller.Init();
     }
 
     private void UnregisterScreenInternal(UIScreenId id, IUIScreenController controller)
@@ -220,7 +225,7 @@ public sealed class UIManager : MonoBehaviour
     private void RegisterOverlayInternal(UIOverlayId id, IUIOverlayController controller, bool replaceExisting)
     {
         RegisterController(_overlayControllers, id, controller, replaceExisting);
-        controller.Init(controller.GetRoot(), this);
+        //controller.Init();
     }
 
     private void UnregisterOverlayInternal(UIOverlayId id, IUIOverlayController controller)
@@ -231,7 +236,7 @@ public sealed class UIManager : MonoBehaviour
     private void RegisterPopupInternal(UIPopupId id, IUIPopupController controller, bool replaceExisting)
     {
         RegisterController(_popupControllers, id, controller, replaceExisting);
-        controller.Init(controller.GetRoot(), this);
+        //controller.Init();
     }
 
     private void UnregisterPopupInternal(UIPopupId id, IUIPopupController controller)

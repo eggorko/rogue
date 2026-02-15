@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 
 [RequireComponent(typeof(UIDocument))]
-public sealed class StatsController : MonoBehaviour, IUIOverlayController, IGameEventListener<ActorStats>
+public sealed class StatsController : AbstractUIOverlayController, IGameEventListener<ActorStats>
 {
     [SerializeField] private UIOverlayId _overlayId = UIOverlayId.StatsPanel;
 
@@ -16,9 +16,6 @@ public sealed class StatsController : MonoBehaviour, IUIOverlayController, IGame
     [Header("Events")]
     [SerializeField] private ActorStatsGameEvent _statsChangedEvent;
 
-    private UIDocument _document;
-    private VisualElement _root;
-
     private Label _healthLabel;
     private Label _hungerLabel;
     private Label _thirstLabel;
@@ -27,74 +24,52 @@ public sealed class StatsController : MonoBehaviour, IUIOverlayController, IGame
     private Image _hungerImage;
     private Image _thirstImage;
     private Image _fatigueImage;
-    private bool _isInitialized;
 
-    private void Awake()
+    public void OnValidate()
     {
-        _document = GetComponent<UIDocument>();
+        Init();
     }
 
     private void OnEnable()
     {
+        Init();
+         _statsChangedEvent?.RegisterListener(this);
         UIManager.RegisterOverlay(_overlayId, this);
+        
     }
 
     private void OnDisable()
     {
         _statsChangedEvent?.UnregisterListener(this);
         UIManager.UnregisterOverlay(_overlayId, this);
-        _isInitialized = false;
     }
-
-    public VisualElement GetRoot() => _document != null ? _document.rootVisualElement : null;
-
-    public void Init(VisualElement root, UIManager ui)
+    public override void Init()
     {
-        if (_isInitialized)
-        {
-            return;
-        }
+        base.Init();
 
-        _root = root;
-
-        _healthLabel = root?.Q<Label>("healthLabel");
-        _hungerLabel = root?.Q<Label>("hungerLabel");
-        _thirstLabel = root?.Q<Label>("thirstLabel");
-        _fatigueLabel = root?.Q<Label>("fatigueLabel");
-        _healthImage = root?.Q<Image>("healthIcon");
-        _hungerImage = root?.Q<Image>("hungerIcon");
-        _thirstImage = root?.Q<Image>("thirstIcon");
-        _fatigueImage = root?.Q<Image>("fatigueIcon");
+        _healthLabel = _root?.Q<Label>("healthLabel");
+        _hungerLabel = _root?.Q<Label>("hungerLabel");
+        _thirstLabel = _root?.Q<Label>("thirstLabel");
+        _fatigueLabel = _root?.Q<Label>("fatigueLabel");
+        _healthImage = _root?.Q<Image>("healthIcon");
+        _hungerImage = _root?.Q<Image>("hungerIcon");
+        _thirstImage = _root?.Q<Image>("thirstIcon");
+        _fatigueImage = _root?.Q<Image>("fatigueIcon");
 
         ApplyIcons();
-
-        if (_root != null)
-        {
-            _root.style.display = DisplayStyle.None;
-        }
-
-        _isInitialized = true;
+        Hide();
     }
 
-    public void Show(object args = null)
+    public override void Show(object args = null)
     {
-        Debug.Log("Show Stats");
-        if (_root != null)
-        {
-            _root.style.display = DisplayStyle.Flex;
-        }
-
+        base.Show(args);
         _statsChangedEvent?.RegisterListener(this);
     }
 
-    public void Hide()
+    public override void Hide()
     {
+        base.Hide();
         _statsChangedEvent?.UnregisterListener(this);
-
-        if (_root != null)
-        {
-            _root.style.display = DisplayStyle.None;
-        }
     }
 
     public void OnEventRaised(ActorStats value) => HandleStatsChanged(value);
@@ -126,6 +101,7 @@ public sealed class StatsController : MonoBehaviour, IUIOverlayController, IGame
 
     private void ApplyIcons()
     {
+        
         if (_healthImage != null && _healthIcon != null)
         {
             _healthImage.style.backgroundImage = new StyleBackground(_healthIcon);

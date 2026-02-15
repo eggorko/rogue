@@ -277,12 +277,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 19c7536947f194f0d8418796b489653c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIManager
-  _uiDocument: {fileID: 0}
-  _screensRootName: ScreensRoot
-  _overlaysRootName: OverlaysRoot
-  _popupsRootName: PopupsRoot
-  _screenRegistry: {fileID: 11400000, guid: c4dd0028fa1974753847ff970aebf2e1, type: 2}
-  _stringGameEvent: {fileID: 11400000, guid: acc2cc73ac10546b19be8eaecbda1c7a, type: 2}
+  _showUIPanel: {fileID: 11400000, guid: acc2cc73ac10546b19be8eaecbda1c7a, type: 2}
 --- !u!4 &361863332
 Transform:
   m_ObjectHideFlags: 0

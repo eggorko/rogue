@@ -10,7 +10,6 @@ public sealed class MainMenuController : MonoBehaviour
     private Button _btnOptions;
     private Button _btnQuit;
     public StringGameEvent _stringGameEvent;
-
     public StringGameEvent onMusicChanged;
     public StringGameEvent onPlayClicked;
     

@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 
 [RequireComponent(typeof(UIDocument))]
-public sealed class TopBarController : MonoBehaviour, IUIOverlayController, IGameEventListener<GameTimeSnapshot>
+public sealed class TopBarController : AbstractUIOverlayController, IGameEventListener<GameTimeSnapshot>
 {
     [SerializeField] private UIOverlayId _overlayId = UIOverlayId.TopBar;
 
@@ -13,82 +13,63 @@ public sealed class TopBarController : MonoBehaviour, IUIOverlayController, IGam
 
     [Header("Events")]
     [SerializeField] private GameTimeSnapshotGameEvent _timeChangedEvent;
-
-    private UIDocument _document;
-    private VisualElement _root;
-
+    
     private Label _turnLabel;
     private Label _dayLabel;
     private Label _timeOfDayStageLabel;
     private Image _turnImage;
     private Image _dayImage;
     private Image _timeOfDayStageImage;
-    private bool _isInitialized;
 
-    private void Awake()
+      public void OnValidate()
     {
-        _document = GetComponent<UIDocument>();
+        Init();
+    }
+
+    public override void Awake()
+    {
+        base.Awake();
     }
 
     private void OnEnable()
     {
+        Init();
+        _timeChangedEvent?.RegisterListener(this);
         UIManager.RegisterOverlay(_overlayId, this);
+                    EventBus<ShowOverlayUIEvent>.Publish(new ShowOverlayUIEvent(UIOverlayId.TopBar));
+
     }
 
     private void OnDisable()
     {
         _timeChangedEvent?.UnregisterListener(this);
         UIManager.UnregisterOverlay(_overlayId, this);
-        _isInitialized = false;
     }
 
-    public VisualElement GetRoot() => _document != null ? _document.rootVisualElement : null;
-
-    public void Init(VisualElement root, UIManager ui)
+    public override void Init()
     {
-        if (_isInitialized)
-        {
-            return;
-        }
-
-        _root = root;
-
-        _turnLabel = root?.Q<Label>("turnLabel");
-        _dayLabel = root?.Q<Label>("dayLabel");
-        _timeOfDayStageLabel = root?.Q<Label>("timeOfDayStageLabel");
-        _turnImage = root?.Q<Image>("turnIcon");
-        _dayImage = root?.Q<Image>("dayIcon");
-        _timeOfDayStageImage = root?.Q<Image>("timeOfDayStageIcon");
+        base.Init();
+        _turnLabel = _root?.Q<Label>("turnLabel");
+        _dayLabel = _root?.Q<Label>("dayLabel");
+        _timeOfDayStageLabel = _root?.Q<Label>("timeOfDayStageLabel");
+        _turnImage = _root?.Q<Image>("turnIcon");
+        _dayImage = _root?.Q<Image>("dayIcon");
+        _timeOfDayStageImage = _root?.Q<Image>("timeOfDayStageIcon");
 
         ApplyIcons();
-
-        if (_root != null)
-        {
-            _root.style.display = DisplayStyle.None;
-        }
-
-        _isInitialized = true;
+        Hide();
     }
 
-    public void Show(object args = null)
+    public override void Show(object args = null)
     {
-        Debug.Log("Show Top Bar");
-        if (_root != null)
-        {
-            _root.style.display = DisplayStyle.Flex;
-        }
-
+        base.Show(args);
         _timeChangedEvent?.RegisterListener(this);
     }
 
-    public void Hide()
+    public override void Hide()
     {
+        base.Hide();
         _timeChangedEvent?.UnregisterListener(this);
-
-        if (_root != null)
-        {
-            _root.style.display = DisplayStyle.None;
-        }
     }
 
     public void OnEventRaised(GameTimeSnapshot value) => HandleTimeChanged(value);

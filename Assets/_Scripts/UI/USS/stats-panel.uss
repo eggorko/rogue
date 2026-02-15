@@ -19,10 +19,6 @@
     width: 100%;
 }
 
-.stats-panel__group:last-child {
-    margin-bottom: 0;
-}
-
 .stats-panel__icon {
     width: 30px;
     height: 30px;
@@ -33,7 +29,7 @@
 
 .stats-panel__label {
     color: rgb(255, 255, 255);
-    unity-font-style: bold;
+    -unity-font-style: bold;
     font-size: 20px;
     flex-grow: 1;
     -unity-text-align: middle-left;

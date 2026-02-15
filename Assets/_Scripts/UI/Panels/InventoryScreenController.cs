@@ -35,15 +35,14 @@ public sealed class InventoryScreenController : MonoBehaviour, IUIScreenControll
 
     public VisualElement GetRoot() => _document != null ? _document.rootVisualElement : null;
 
-    public void Init(VisualElement root, UIManager ui)
+    public void Init()
     {
         if (_isInitialized)
         {
             return;
         }
 
-        _root = root;
-        _ui = ui;
+        _root = GetComponent<UIDocument>().rootVisualElement;
 
         _closeBtn = _root?.Q<Button>("CloseButton");
         if (_closeBtn != null)
