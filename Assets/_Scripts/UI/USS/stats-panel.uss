@@ -1,0 +1,36 @@
+.stats-panel {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    padding: 12px;
+    flex-direction: column;
+    align-items: flex-end;
+    align-self: flex-end;
+    background-color: rgba(0, 0, 0, 0.65);
+    border-radius: 8px 0 0 0;
+    min-width: 200px;
+    background-image: url("project://database/Assets/Art/UI/tile_0001.png?fileID=-4783177402104371535&guid=123c99846e9de46e8b0d08341e892619&type=3#tile_0001_0");
+}
+
+.stats-panel__group {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 8px;
+    width: 100%;
+}
+
+.stats-panel__icon {
+    width: 30px;
+    height: 30px;
+    margin-right: 8px;
+    flex-shrink: 0;
+    transform-origin: 80% 80%;
+}
+
+.stats-panel__label {
+    color: rgb(255, 255, 255);
+    -unity-font-style: bold;
+    font-size: 20px;
+    flex-grow: 1;
+    -unity-text-align: middle-left;
+}

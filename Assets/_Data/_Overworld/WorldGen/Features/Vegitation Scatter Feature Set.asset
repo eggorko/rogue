@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 51fa4340b37a0487e98e3d64f4878fb6, type: 3}
+  m_Name: Vegitation Scatter Feature Set
+  m_EditorClassIdentifier: Assembly-CSharp::Rogue.WorldGen.ScatterFeatureSetSO
+  layer: 0
+  features:
+  - {fileID: 11400000, guid: d7cd94f2a2e6a4c0885c9e2066e30097, type: 2}
+  - {fileID: 11400000, guid: 24ed47ca8413f46cdac79f9103156c8d, type: 2}

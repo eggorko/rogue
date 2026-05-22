@@ -1,0 +1,9 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Assets/_Scripts/UI/USS/debug-menu.uss?fileID=7433441132597879392&amp;guid=50dfc2182f0e0425991a265ac544e94f&amp;type=3#debug-menu" />
+    <ui:VisualElement name="root" class="root">
+        <ui:VisualElement name="panel" class="panel">
+            <ui:Label name="title" text="Debug" class="title" />
+            <ui:VisualElement name="buttonContainer" class="button-container" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

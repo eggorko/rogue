@@ -1,0 +1,16 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0784b51767ab94b98b20b66327638a62, type: 3}
+  m_Name: UIClick
+  m_EditorClassIdentifier: Assembly-CSharp::AudioClipAsset
+  id: Click
+  Clip: {fileID: 8300000, guid: f929182e5a0b7487bae9b735f19a2084, type: 3}

@@ -1,0 +1,45 @@
+.root {
+    flex-grow: 1;
+    justify-content: center;
+    align-items: center;
+}
+
+.panel {
+    width: 420px;
+    padding: 24px;
+    border-radius: 12px;
+    background-color: rgba(0, 0, 0, 0.55);
+    justify-content: center;
+    align-items: stretch;
+}
+
+.title {
+    -unity-font-style: bold;
+    font-size: 42px;
+    -unity-text-align: middle-center;
+    margin-bottom: 18px;
+}
+
+.menu-button {
+    height: 44px;
+    margin-top: 10px;
+    font-size: 24px;
+    background-image: url("project://database/Assets/Art/UI/tile_0001.png?fileID=-4783177402104371535&guid=123c99846e9de46e8b0d08341e892619&type=3#tile_0001_0");
+    -unity-slice-scale: 2px;
+    color: rgb(255, 255, 255);
+    -unity-font-definition: url("project://database/Assets/UI%20Toolkit/UnityThemes/UnityDefaultRuntimeTheme.tss?fileID=2230732570650464555&guid=caa3dc7b953364851a081258213800fd&type=3#NotInter-Regular");
+    -unity-text-align: middle-center;
+}
+
+.menu-button:hover {
+    height: 44px;
+    margin-top: 10px;
+    font-size: 24px;
+    background-image: url("project://database/Assets/Art/UI/tile_0001.png?fileID=-4783177402104371535&guid=123c99846e9de46e8b0d08341e892619&type=3#tile_0001_0");
+    -unity-slice-scale: 2px;
+    color: rgb(255, 255, 255);
+    -unity-font-definition: url("project://database/Assets/UI%20Toolkit/UnityThemes/UnityDefaultRuntimeTheme.tss?fileID=2230732570650464555&guid=caa3dc7b953364851a081258213800fd&type=3#NotInter-Regular");
+    -unity-text-align: middle-center;
+    scale: 1.05 1.05;
+    -unity-font-style: bold;
+}
